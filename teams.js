@@ -32,6 +32,7 @@ function drawRoster(j){
   rect(u,422,145,54,'#221f3c')
   rect(u,422,145,3,colors[j])
   if(i!=null)face(i,u,425,51,51,!!j)
+  if(i!=null&&n>0){label(names[i],u+96,447,20);label(support[i][0],u+96,469,17,skills[i][3]);continue}
   label(hidden?'?':i==null?['先锋','中坚','大将'][n]:names[i],u+(i==null?72:96),459,23,i==null?'#b2acc9':'white')
  }
 }
@@ -46,7 +47,7 @@ function startBout(){
   const i=pick[j]=team[fallen[j]]
   const prev=continuing&&old[j].i===i?old[j]:null
   const hp=prev?prev.hp:100
-  return {i,j,x:j?1070:370,y:600,v:0,guard:100,evade:0,evadeCD:0,hp,trail:hp,
+  return {i,j,x:j?1070:370,y:600,v:0,used:old?.[j]&&continuing?old[j].used:[false,false,false],callCD:continuing?old[j].callCD:0,awakened:prev?.awakened||false,guard:100,evade:0,evadeCD:0,hp,trail:hp,
    cd:prev?.cd||0,trickCD:prev?.trickCD||0,rideCD:prev?.rideCD||0,qi:prev?.qi||0,bloom:prev?.bloom,
    flash:0,slow:0,burn:0,shield:prev?prev.shield:i===10,en:prev?prev.en:i===8?50:0,stun:0,atk:0,dir:j?-1:1}
  })

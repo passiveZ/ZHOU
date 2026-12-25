@@ -11,7 +11,7 @@ root = Path(__file__).resolve().parent
 room = '/' + secrets.token_urlsafe(18) + '/'
 clients = []
 files = {'index.html':'text/html; charset=utf-8'}
-for name in ['game','skills','combat','extra','tricks','lan','teams']:
+for name in ['game','skills','combat','extra','tricks','lan','teams','assist']:
     files[name+'.js'] = 'application/javascript'
 for name in ['arena','faces','challengers','relay','season']:
     files[name+'.jpg'] = 'image/jpeg'
