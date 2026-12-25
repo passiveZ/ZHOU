@@ -43,7 +43,7 @@ function resetPeer(reason=''){
  pc=link=null
  old?.close()
  if(online){
-  online=guest=false;ready=[false,false];mode='select';turn=0;cached=''
+  online=guest=false;ready=[false,false];mode='select';clearTeams()
   release();go.disabled=random.disabled=false;lanInfo.hidden=true;ui()
  }
  role='';lan.textContent='局域网联机';pair.hidden=false;leaveGame.hidden=true
@@ -74,7 +74,7 @@ function connectChannel(channel,session){
  link=channel
  channel.onopen=()=>{
   if(session!==pc||online)return
-  online=true;guest=role==='join';turn=+guest;mode='select';cached=''
+  online=true;guest=role==='join';mode='select';clearTeams()
   ready=[false,false];release();lastPacket=performance.now();sentAt=pingAt=rtt=0
   leaveGame.hidden=false;pair.hidden=true;lanInfo.hidden=false
   netmsg.textContent='已连接。双方都用 WASD 和 1P 键位。断开将结束当前对战。'
@@ -103,7 +103,7 @@ function createPeer(side){
  session.onconnectionstatechange=()=>{
   if(pc===session&&session.connectionState==='failed')failedPair()
  }
- if(side==='host')connectChannel(session.createDataChannel('clash-v1'),session)
+ if(side==='host')connectChannel(session.createDataChannel('clash-v2'),session)
  else session.ondatachannel=e=>{if(session===pc)connectChannel(e.channel,session)}
  return session
 }
@@ -118,7 +118,7 @@ async function localCode(session){
  const desc=session.localDescription
  const sdp=addLocalAddress(desc.sdp,session.lanIP)
  if(!desc.sdp.includes('a=candidate:'))throw Error('没有可用网络地址。请允许本地网络访问，或按项目说明使用备用联机。')
- outcode.value='CLASH1-'+btoa(JSON.stringify({type:desc.type,sdp}))
+ outcode.value='CLASH2-'+btoa(JSON.stringify({type:desc.type,sdp}))
  outlabel.textContent=role==='host'?'① 将邀请码发给 2P':'② 将应答码发回房主，等待连接'
  const routes=sdp.split('\r\n').filter(s=>s.startsWith('a=candidate:'))
  outbox.hidden=false
@@ -145,7 +145,7 @@ applyCode.onclick=async()=>{
  let desc
  try{
   const code=incode.value.replace(/\s/g,'')
-  if(!code.startsWith('CLASH1-'))throw Error()
+  if(!code.startsWith('CLASH2-'))throw Error()
   desc=JSON.parse(atob(code.slice(7)))
   if(desc.type!==(host?'answer':'offer')||typeof desc.sdp!=='string'||!desc.sdp.includes('m=application')||/m=(audio|video)/.test(desc.sdp))throw Error()
  }catch{netmsg.textContent=host?'请粘贴对方完整的应答码。':'请粘贴房主完整的邀请码。';return}
@@ -162,41 +162,39 @@ applyCode.onclick=async()=>{
 function netUI(){
  const j=+guest
  lan.textContent='联机 · '+(j+1)+'P'+(rtt?' · '+rtt+' ms':'')
- random.disabled=guest&&mode!=='select'
- random.textContent=mode==='select'?'随机角色':'重新选人'
- go.disabled=guest&&!['select','play'].includes(mode)
- go.textContent=mode==='select'?(ready[j]?'取消准备':'准备　↵'):mode==='play'?'暂停　P':guest?'等待房主':({pause:'继续对战',end:'再战一场',round:'下一回合'})[mode]
+ random.disabled=mode==='select'?ready[j]:guest
+ random.textContent=mode==='select'?'随机组队':'重新选人'
+ go.disabled=mode==='select'?ready[j]||!validSquad(squads[j]):guest&&mode!=='play'
+ go.textContent=mode==='select'?(ready[j]?'已锁定 · 等待对手':'锁定阵容　↵'):mode==='play'?'暂停　P':guest?'等待房主':({pause:'继续对战',end:'再战一场',round:'下一回合'})[mode]
  bar.innerHTML='<span>你是 '+(j+1)+'P　<kbd>WASD</kbd> 移动 / 跳 / 防　<kbd>F G</kbd> 拳踢　<kbd>R Q</kbd> 技能　<kbd>H</kbd> 必杀　<kbd>V</kbd> 闪避</span><span>'+
  (mode==='select'?ready.map((v,i)=>(i+1)+'P '+(v?'已准备':'选人中')).join('　'):'房主控制继续与重赛')+'</span>'
 }
-function netPick(i){
- if(mode!=='select'||!Number.isInteger(i)||i<0||i>=count)return
- if(guest)send({type:'pick',i})
- else choose(0,i)
-}
-function choose(j,i){pick[j]=i;ready[j]=false;ui()}
-function toggleReady(j){
- ready[j]=!ready[j]
- if(ready.every(Boolean)){release();action()}else ui()
+// Local cursors, order and hero IDs stay off the wire until both sides lock.
+function lockTeam(j){
+ if(ready[j]||!validSquad(squads[j]))return
+ ready[j]=true;cached=''
+ send({type:'lock'})
+ if(guest&&ready[0])send({type:'lineup',team:squads[1]})
+ ui()
 }
 function next(){
  if(!online)return action()
- if(mode==='select'){if(guest)send({type:'ready'});else toggleReady(0)}
+ if(mode==='select')lockTeam(+guest)
  else if(mode==='play')pauseMatch()
  else if(!guest){release();action()}
 }
 go.onclick=next
 random.onclick=()=>{
  if(!online)return localRandom()
- if(mode==='select')netPick(Math.floor(Math.random()*count))
- else if(!guest){mode='select';ready=[false,false];release();ui()}
+ if(mode==='select')shuffleTeam(+guest)
+ else if(!guest){mode='select';ready=[false,false];clearTeams();release();ui()}
 }
 help.onclick=()=>{if(online)pauseMatch();else if(mode==='play')action();info.showModal()}
 function applyKey(j,n,down){
  if(!Number.isInteger(n)||n<0||n>=localKeys.length)return
  const k=j?remoteKeys[n]:localKeys[n]
  if(!down){held[k]=false;return}
- if(mode==='select'&&n<4)choose(j,(pick[j]+[count-1,1,cols,cols][n])%count)
+
  if(mode==='play'){held[k]=true;if(n!==0&&n!==1&&n!==3)buffer[k]=8}
 }
 function keyboard(e,down){
@@ -204,6 +202,13 @@ function keyboard(e,down){
  if(!online)return (down?localDown:localUp)(e)
  if(e.ctrlKey||e.metaKey||e.repeat)return
  const k=e.key.toLowerCase(),n=localKeys.indexOf(k)
+ if(mode==='select'&&n>=0){
+  const j=+guest
+  if(!down||ready[j])return
+  if(n<4)pick[j]=(pick[j]+[count-1,1,cols,cols][n])%count
+  if(n===4||n===5)editTeam(j,pick[j],n===5)
+  return
+ }
  if(k==='enter'||k==='p'){
   e.preventDefault()
   if(down&&(k==='enter'||mode==='play'||mode==='pause'))next()
@@ -218,9 +223,9 @@ onblur=()=>{release();if(online)pauseMatch();else if(mode==='play')action()}
 function broadcast(now){
  if(now-sentAt<(mode==='play'?15:50)||link.bufferedAmount>32000)return
  sentAt=now
- const state={type:'state',pick,ready,mode}
+ const state={type:'state',mode}
  if(mode!=='select')Object.assign(state,{
-  players:players.map(({history,...rest})=>rest),wins,clock,msg,t,freeze,events,
+  players:players.map(({history,...rest})=>rest),squads,fallen,bout,clock,msg,t,freeze,events,
   shots:shots.map(({p,...rest})=>({...rest,owner:p.j})),sparks:sparks.slice(-32)
  })
  send(state)
@@ -229,18 +234,24 @@ function receive(m){
  if(m.type==='leave')return resetPeer('对手已退出，已返回同屏模式。')
  if(m.type==='ping')return send({type:'pong',time:m.time})
  if(m.type==='pong'){rtt=Math.max(1,Math.round(performance.now()-m.time));ui();return}
+ if(mode==='select'&&m.type==='lock'){
+  ready[+!guest]=true;cached='';ui()
+  if(guest&&ready[1])send({type:'lineup',team:squads[1]})
+  return
+ }
  if(!guest){
-  if(m.type==='key'&&typeof m.down==='boolean')applyKey(1,m.n,m.down)
-  if(mode==='select'&&m.type==='pick'&&Number.isInteger(m.i)&&m.i>=0&&m.i<count)choose(1,m.i)
-  if(mode==='select'&&m.type==='ready')toggleReady(1)
+  if(mode==='select'&&m.type==='lineup'&&ready.every(Boolean)&&validSquad(m.team)){
+   squads[1]=m.team;release();action()
+  }
+  if(mode==='play'&&m.type==='key'&&typeof m.down==='boolean')applyKey(1,m.n,m.down)
   if(m.type==='pause'&&mode==='play')pauseMatch()
  }else if(m.type==='state'){
-  const changed=mode!==m.mode||ready[0]!==m.ready[0]||ready[1]!==m.ready[1]
-  mode=m.mode;ready=m.ready;pick[0]=m.pick[0];pick[1]=m.pick[1]
+  const changed=mode!==m.mode
+  mode=m.mode
   if(mode!=='select'){
-   ;({players,wins,clock,msg,t,freeze,events,sparks}=m)
+   ;({players,squads,fallen,bout,clock,msg,t,freeze,events,sparks}=m)
    shots=m.shots.map(o=>({...o,p:players[o.owner]}))
-  }
+  }else if(changed){ready=[false,false];clearTeams();release()}
   if(changed)ui()
  }
 }

@@ -44,8 +44,11 @@ function normalHit(p,q,poses){
  if(i===4&&p.dir===q.dir)damage+=6
  if(i===10&&q.slow)damage+=3
  if(i===21&&kick&&p.y<600)damage+=4
- if(!hit(p,q,damage,-1,p.dir,i===2||i===6&&kick?12:0))return
+ if(!hit(p,q,damage,-1,p.dir,i===2||i===6&&kick||i===26&&!kick?12:0))return
  if(!kick)p.cancel=11
+ if(i===24&&kick)p.evadeCD=Math.max(0,p.evadeCD-20)
+ if(i===25&&!kick&&q.burn)q.burn=Math.min(100,q.burn+20)
+ if(i===27&&kick&&p.y<600)p.en=Math.min(100,p.en+9)
  if(i===1&&kick)q.slow=42
  if(i===3&&kick&&p.y<600)p.v=-16
  if(i===5&&kick)q.burn=Math.max(q.burn,41)
@@ -71,7 +74,7 @@ function defense(p){
  if(p.evade)p.evade--
  if(p.rest)p.rest--
  if(!held[s[3]]&&!p.rest){
-  p.guard=Math.min(100,p.guard+.48)
+  p.guard=Math.min(100,p.guard+(p.i===26?.68:.48))
   if(p.guard>=25)p.broken=false
  }
  if(!p.stun&&p.atk<=1&&!p.evade&&!p.rush&&!p.roll){
@@ -79,7 +82,7 @@ function defense(p){
   const key=p.j?'m':'v'
   if(buffer[key]&&!p.evadeCD&&p.y===600){
    delete buffer[key]
-   p.atk=0;p.evade=16;p.evadeCD=78;p.slide=axis||-p.dir
+   p.atk=0;p.evade=16;p.evadeCD=p.i===24?60:78;p.slide=axis||-p.dir
    p.walk=0;p.block=false
   }
  }

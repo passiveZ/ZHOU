@@ -53,7 +53,8 @@ function updateTrick(p){
  }else if(!p.trickCD){
   delete buffer[key]
   p.trickCD=480
-  const f=p.field={age:0,x:p.x,y:p.y,dir:p.dir,life:[54,180,120,240,180,180,120,180,46,84,210,30,90,32,55,210,24,330,200,180,180,240,120,56][p.i]}
+  const f=p.field={age:0,x:p.x,y:p.y,dir:p.dir,life:[54,180,120,240,180,180,120,180,46,84,210,30,90,32,55,210,24,330,200,180,180,240,120,56,120,64,120,120][p.i]}
+  if(p.i===24){p.evadeCD=0;p.haste=120}
   if(p.i<16)beginExtra(p,f)
   if(p.i===16){
    const h=p.history[0]
@@ -71,6 +72,7 @@ function fieldTick(p){
  const q=players[1-p.j],f=skills[p.i][3]
  const close=(r,h)=>Math.abs(q.x-a.x)<r&&Math.abs(q.y-a.y)<h
  const strike=d=>hit(p,q,d,-1,Math.sign(q.x-a.x)||p.dir)
+ if(p.i>=24)relayField(p,a)
  if(p.i<16)extraTick(p,q,a,strike)
  switch(p.i){
  case 17:
@@ -149,6 +151,12 @@ function drawTrick(p){
  c.strokeStyle=c.shadowColor=f;c.shadowBlur=12;c.lineWidth=5
  function ring(r,h=r){c.beginPath();c.ellipse(0,0,r,h,0,0,Math.PI*2);c.stroke()}
  switch(p.i){
+ case 24:case 25:case 26:case 27:
+  if(p.i!==26)c.translate(p.x-a.x,p.y-a.y)
+  if(p.i===26)c.translate(0,118)
+  ring(p.i===26?65:90,p.i===26?18:135)
+  label(tricks[p.i][0],0,p.i===26?-35:-153,23,f)
+  break
  case 16:c.globalAlpha=1-a.age/24;ring(92);c.rotate(-a.age*.2);rect(-3,-80,6,80,f);break
  case 17:ring(85,15);label(a.age<30?'…':'✹',0,-12,44,a.age<30?'white':f);break
  case 18:c.globalAlpha=.55;face(p.i,-50,-125,100,100,p.dir<0);ring(a.echo?190:70,60);if(a.swing)rect(p.dir>0?0:-190,a.kind===1?-20:40,190,26,f);break

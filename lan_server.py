@@ -11,9 +11,9 @@ root = Path(__file__).resolve().parent
 room = '/' + secrets.token_urlsafe(18) + '/'
 clients = []
 files = {'index.html':'text/html; charset=utf-8'}
-for name in ['game','skills','combat','extra','tricks','lan']:
+for name in ['game','skills','combat','extra','tricks','lan','teams']:
     files[name+'.js'] = 'application/javascript'
-for name in ['arena','faces','challengers']:
+for name in ['arena','faces','challengers','relay']:
     files[name+'.jpg'] = 'image/jpeg'
 
 def request(conn, req):

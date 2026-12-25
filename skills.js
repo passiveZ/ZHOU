@@ -87,6 +87,13 @@ function cast(p,q){
   p.shield=true
   if(near(210))hit(p,q,9,-1,Math.sign(q.x-p.x)||d)
   break
+ case 24:
+  dash(310)
+  if(near(435,88)&&hit(p,q,13))q.slow=70
+  break
+ case 25:fire(18,135,10);break
+ case 26:if(near(218))hit(p,q,16,-1,d,20);break
+ case 27:fire(21,150,8);fire(11,98,8);break
  case 23:
   dash(185)
   if(near(340,130)&&hit(p,q,10)){p.atk=p.length=7;q.stun=21}
