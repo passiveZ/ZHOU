@@ -17,11 +17,19 @@
 <dialog id=lobby>
 <button id=exitLobby style="float:right">关闭</button><h2>局域网联机</h2>
 <div id=pair>
-<p>两台电脑连接同一局域网，打开同一版游戏。连接码包含网络信息，只私发给对手。请保持页面开启。<br>无法直连时可使用 <a style="color:#9bdfff" href="https://github.com/passiveZ/ZHOU#lan" target="_blank" rel="noreferrer">备用联机方式</a>。</p>
+<p>两台电脑连接同一局域网，打开同一版游戏。连接码包含网络信息，只私发给对手。请保持页面开启。<br>无法直连时可使用 <a style="color:#9bdfff" href="https://github.com/passiveZ/ZHOU#lan" target="_blank" rel="noreferrer">备用联机方式</a>（Windows 房主解压后运行 start-lan.cmd）。</p>
+<details id=optionsLan>
+<summary style="cursor:pointer;color:#a9ddff">直连失败？展开兼容设置</summary>
+<label for=myIPv4>本机局域网 IPv4（可选）</label>
+<input id=myIPv4 placeholder="例如 192.168.1.23" inputmode=decimal autocomplete=off style="border:1px solid #656080;background:#09091b;color:white;padding:10px;width:100%;font-size:16px">
+<p>双方在建房或加入前各填自己电脑的地址。Windows 可在命令提示符输入 ipconfig，查看当前网卡的 IPv4。地址会写入私发的连接码。</p>
+<label><input type=checkbox id=useStun> 额外尝试 Google STUN 地址发现（可选）</label>
+<p>启用后会联系 Google，连接码可能包含公网地址。此服务不转发游戏数据。改完设置请重新建房或加入。</p>
+</details>
 <button class=primary id=hostGame>创建房间 · 1P</button><button id=joinGame>加入房间 · 2P</button>
 <div id=outbox hidden><label id=outlabel for=outcode></label><textarea id=outcode rows=3 readonly></textarea><button id=copyCode>复制完整连接码</button></div>
 <div id=inbox hidden><label id=inlabel for=incode></label><textarea id=incode rows=3 maxlength=32000 spellcheck=false></textarea><button class=primary id=applyCode></button></div>
 </div>
 <div id=netmsg role=status></div><button hidden id=leaveGame>断开并返回同屏模式</button>
 </dialog>
-<dialog id=info><p id=lanInfo hidden>联机时双方都用下方 1P 键位。Enter 准备，P 暂停，房主控制继续和下一局。</p><strong>双人操作</strong><p>1P　A / D 移动　W 跳跃　S 防御　F 拳　R 技一　Q 技二　G 踢　H 必杀　V 闪避<br>2P　← / → 移动　↑ 跳跃　↓ 防御　J 拳　U 技一　O 技二　K 踢　L 必杀　M 闪避</p>全员第二技能，1P 按 Q，2P 按 O，独立冷却 8 秒。<br>铃心在两圈重合时再按键，影蛇和澜电可再次按键传送。<br>方向键或 WASD 选人，也可以点击头像轮流选择。<br>专属技能开局即可用，冷却 5 秒（影蛇 4.5 秒，赤铠 6 秒）。被动自动生效。<br>近身同时释放专属技能会互相弹开，双方冷却 1 秒。<br>拳命中后快速按踢或技能，可提前接招。<br>左右键控制朝向，绕后需手动转身。地面闪避默认后撤，配合方向可穿身。<br>防御只挡正面，举盾和格挡消耗盾条。松开防御恢复，破盾后回到 25 才能再挡。<br>攻击命中或受伤积攒能量，满格可发射必杀波。<br>每局 60 秒，超时血量高者胜，先赢两局获胜。<br>Enter 开始或继续　P 暂停　请切换到英文输入法。<br><button onclick="info.close()">知道了</button></dialog><script src=skills.js></script><script src=extra.js></script><script src=tricks.js></script><script src=combat.js></script><script src=game.js></script><script src=lan.js></script></html>
+<dialog id=info><p id=lanInfo hidden>联机时双方都用下方 1P 键位。Enter 准备，P 暂停，房主控制继续和下一局。</p><strong>双人操作</strong><p>1P　A / D 移动　W 跳跃　S 防御　F 拳　R 技一　Q 技二　G 踢　H 必杀　V 闪避<br>2P　← / → 移动　↑ 跳跃　↓ 防御　J 拳　U 技一　O 技二　K 踢　L 必杀　M 闪避</p>全员第二技能，1P 按 Q，2P 按 O，独立冷却 8 秒。<br>铃心在两圈重合时再按键，影蛇和澜电可再次按键传送。<br>方向键或 WASD 选人，也可以点击头像轮流选择。<br>专属技能开局即可用，冷却 5 秒（影蛇 4.5 秒，赤铠 6 秒）。被动自动生效。<br>近身同时释放专属技能会互相弹开，双方冷却 1 秒。<br>拳命中后快速按踢或技能，可提前接招。<br>左右键控制朝向，绕后需手动转身。地面闪避默认后撤，配合方向可穿身。<br>防御只挡正面，举盾和格挡消耗盾条。松开防御恢复，破盾后回到 25 才能再挡。<br>攻击命中或受伤积攒能量，满格可发射必杀波。<br>每局 60 秒，超时血量高者胜，先赢两局获胜。<br>Enter 开始或继续　P 暂停　请切换到英文输入法。<br><button onclick="info.close()">知道了</button></dialog><script src=skills.js></script><script src=extra.js></script><script src=tricks.js></script><script src=combat.js></script><script src=game.js></script><script src=lan.js?v=2></script></html>

@@ -1,4 +1,32 @@
-// LAN only. SDP is exchanged manually, with no external signaling or ICE servers.
+// Pairing stays manual. External STUN is opt-in and never relays gameplay.
+function privateIPv4(ip){
+ const octets=ip.split('.')
+ if(octets.length!==4||!octets.every(n=>/^(0|[1-9][0-9]{0,2})$/.test(n)&&Number(n)<=255))return false
+ const [a,b]=octets.map(Number)
+ return a===10||a===172&&b>=16&&b<=31||a===192&&b===168
+}
+function addLocalAddress(sdp,ip){
+ if(!ip||!privateIPv4(ip))return sdp
+ // Keep the original paths and add only UDP host candidates with the supplied LAN address.
+ const rows=sdp.split('\r\n'),seen=new Set(),extra=[]
+ for(const row of rows){
+  if(!/^a=candidate:/.test(row))continue
+  const parts=row.split(' ')
+  if(parts[2].toLowerCase()!=='udp'||parts[7]!=='host'||!parts[4].endsWith('.local')||seen.has(parts[5]))continue
+  seen.add(parts[5])
+  parts[0]='a=candidate:'+(80000000+extra.length)
+  parts[4]=ip
+  parts[3]=String(Math.max(1,Number(parts[3])-1))
+  extra.push(parts.join(' '))
+ }
+ const end=rows.indexOf('a=end-of-candidates')
+ rows.splice(end<0?rows.length-1:end,0,...extra)
+ return rows.join('\r\n')
+}
+function failedPair(){
+ optionsLan.open=true
+ resetPeer('直连失败。请在兼容设置各填本机 IPv4，重新交换新码。若网络不允许设备互访，请换用私人热点或备用联机。')
+}
 const localKeys='adwsfgrqhve', remoteKeys=['arrowleft','arrowright','arrowup','arrowdown','j','k','u','o','l','m','i']
 const localDown=onkeydown,localUp=onkeyup,localRandom=random.onclick
 let pc,link,ready=[false,false],sentAt=0,pingAt=0,rtt=0,lastPacket=0,role='',attempt=0
@@ -45,13 +73,14 @@ copyCode.onclick=async()=>{
 function connectChannel(channel,session){
  link=channel
  channel.onopen=()=>{
-  if(session!==pc)return
+  if(session!==pc||online)return
   online=true;guest=role==='join';turn=+guest;mode='select';cached=''
   ready=[false,false];release();lastPacket=performance.now();sentAt=pingAt=rtt=0
   leaveGame.hidden=false;pair.hidden=true;lanInfo.hidden=false
   netmsg.textContent='已连接。双方都用 WASD 和 1P 键位。断开将结束当前对战。'
   lobby.close();ui()
  }
+ if(channel.readyState==='open')channel.onopen()
  channel.onmessage=e=>{
   if(session!==pc||!online||typeof e.data!=='string'||e.data.length>64000)return
   lastPacket=performance.now()
@@ -62,26 +91,38 @@ function connectChannel(channel,session){
 function createPeer(side){
  resetPeer();role=side
  if(!window.RTCPeerConnection)throw Error('浏览器不支持 WebRTC，请换用新版 Chrome 或 Edge。')
- const session=pc=new RTCPeerConnection({iceServers:[]})
+ const ip=myIPv4.value.trim()
+ if(ip&&!privateIPv4(ip)){optionsLan.open=true;throw Error('请填本机的私有 IPv4 地址，或清空后重试。')}
+ const iceServers=useStun.checked?[{urls:'stun:stun.l.google.com:19302'}]:[]
+ const session=pc=new RTCPeerConnection({iceServers})
+ session.lanIP=ip
+ session.oniceconnectionstatechange=()=>{
+  if(session!==pc||online)return
+  if(session.iceConnectionState==='checking')netmsg.textContent=side==='host'?'正在尝试可用网络路径…':'请尽快把应答码发回房主。'
+ }
  session.onconnectionstatechange=()=>{
-  if(pc===session&&session.connectionState==='failed')resetPeer('直连失败。请检查同一局域网、访客网络隔离和防火墙，再重建房间。')
+  if(pc===session&&session.connectionState==='failed')failedPair()
  }
  if(side==='host')connectChannel(session.createDataChannel('clash-v1'),session)
  else session.ondatachannel=e=>{if(session===pc)connectChannel(e.channel,session)}
  return session
 }
 async function localCode(session){
- await session.setLocalDescription()
+ const offer=role==='host'?await session.createOffer():await session.createAnswer()
+ await session.setLocalDescription(offer)
  if(session.iceGatheringState!=='complete')await new Promise(resolve=>{
   const timeout=setTimeout(resolve,5000)
   session.onicegatheringstatechange=()=>{if(session.iceGatheringState==='complete'){clearTimeout(timeout);resolve()}}
  })
  if(pc!==session)return
  const desc=session.localDescription
+ const sdp=addLocalAddress(desc.sdp,session.lanIP)
  if(!desc.sdp.includes('a=candidate:'))throw Error('没有可用网络地址。请允许本地网络访问，或按项目说明使用备用联机。')
- outcode.value='CLASH1-'+btoa(JSON.stringify({type:desc.type,sdp:desc.sdp}))
+ outcode.value='CLASH1-'+btoa(JSON.stringify({type:desc.type,sdp}))
  outlabel.textContent=role==='host'?'① 将邀请码发给 2P':'② 将应答码发回房主，等待连接'
- outbox.hidden=false;netmsg.textContent='连接码已生成，保持此页面开启。'
+ const routes=sdp.split('\r\n').filter(s=>s.startsWith('a=candidate:'))
+ outbox.hidden=false
+ netmsg.textContent=routes.every(s=>s.includes('.local '))?'已生成连接码。仅检测到 .local 地址，若连接失败请展开兼容设置。':'连接码已生成，保持此页面开启。'
 }
 function promptCode(host){
  inbox.hidden=false
@@ -115,7 +156,7 @@ applyCode.onclick=async()=>{
   inbox.hidden=true;netmsg.textContent=host?'正在直连…':'正在生成应答码…'
   if(!host)await localCode(session)
   const id=attempt
-  setTimeout(()=>{if(attempt===id&&!online)netmsg.textContent='尚未连通。请确认已交换两次码，检查网络隔离，或重建房间。'},20000)
+  setTimeout(()=>{if(attempt===id&&!online){optionsLan.open=true;netmsg.textContent='尚未连通。请确认房主已粘贴最新应答码。若已完成，请改用兼容设置重新配对。'}},20000)
  }catch{if(session===pc)resetPeer('连接码不可用，请重新创建房间并交换新码。')}
 }
 function netUI(){

@@ -20,7 +20,7 @@ def request(conn, req):
     if req.path == room+'sync' and req.headers.get('Origin') == 'http://'+req.headers.get('Host',''):
         return None
     if req.path.startswith(room):
-        name = req.path[len(room):] or 'index.html'
+        name = req.path[len(room):].split("?", 1)[0] or 'index.html'
         if name in files:
             response = conn.respond(HTTPStatus.OK,'')
             response.body = (root/name).read_bytes()
