@@ -144,7 +144,7 @@ function drawTrick(p){
  const a=p.field,f=skills[p.i][3],x=p.j?1190:250
  const again=a&&(p.i===4||p.i===21||p.i===23&&a.beat<=48)
  rect(x-188,607,376,36,'#09071de6')
- label((online?'Q':trickKey(p).toUpperCase())+'   '+tricks[p.i][0]+'   '+(again?'再按':p.trickCD?(p.trickCD/60).toFixed(1)+'s':'就绪'),x,633,22,again||!p.trickCD?f:'#c7c1dd')
+ label((online?'O':trickKey(p).toUpperCase())+'   '+tricks[p.i][0]+'   '+(again?'再按':p.trickCD?(p.trickCD/60).toFixed(1)+'s':'就绪'),x,633,22,again||!p.trickCD?f:'#c7c1dd')
  if(!a)return
  if(p.i<16)return drawExtra(p,a,f)
  c.save();c.translate(a.x,[17,19].includes(p.i)?588:p.i===20?a.y:a.y-130)

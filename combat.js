@@ -93,7 +93,7 @@ function guardHUD(p){
  rect(x-255,134,510,28,'#100f26e8')
  rect(x-250,139,Math.ceil(3*p.guard),17,p.broken?'#ff655d':p.guard<30?'#ffc056':'#48dcaa')
  label(p.broken?'破盾 · 松开防御':'盾 '+Math.ceil(p.guard),x-100,155,17)
- label((p.j&&!online?'M':'V')+' 闪避 '+(p.evadeCD?(p.evadeCD/60).toFixed(1)+'s':'就绪'),x+153,155,18,p.evadeCD?'#b4b2cc':'white')
+ label((online?'I':p.j?'M':'V')+' 闪避 '+(p.evadeCD?(p.evadeCD/60).toFixed(1)+'s':'就绪'),x+153,155,18,p.evadeCD?'#b4b2cc':'white')
  if(p.block){
   c.save();c.translate(p.x,p.y-136);c.scale(p.dir,1)
   c.lineWidth=8;c.strokeStyle='#67ffda';c.beginPath();c.ellipse(42,0,69,136,0,-1.4,1.4);c.stroke();c.restore()

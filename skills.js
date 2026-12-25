@@ -108,7 +108,7 @@ function skillUI(p){
  let [name,,,f]=skills[p.i],x=p.j?1190:250
  rect(x-188,645,376,56,'#0c0925')
  rect(x-188,697,376*(1-p.cd/cooldown(p.i)),4,f)
- label((p.j&&!online?'U':'R')+'   '+name+'   '+(p.cd?(p.cd/60).toFixed(1)+'s':'就绪'),x,681,25,p.cd?'#aba6bd':f)
+ label((online||p.j?'U':'R')+'   '+name+'   '+(p.cd?(p.cd/60).toFixed(1)+'s':'就绪'),x,681,25,p.cd?'#aba6bd':f)
  let state=p.stun>35?'冻结':p.burn?'灼烧':p.slow?'减速':p.shield?(p.i===22?'铁壁':'冰盾'):p.haste?'疾跑':p.flash?name:''
  if(state)label(state,p.x,Math.max(165,p.y-305),24,p.burn?'orange':p.slow?'cyan':'white')
  if(!p.flash)return

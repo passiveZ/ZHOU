@@ -27,6 +27,7 @@ function failedPair(){
  optionsLan.open=true
  resetPeer('直连失败。请在兼容设置各填本机 IPv4，重新交换新码。若网络不允许设备互访，请换用私人热点或备用联机。')
 }
+const lanKeys='adwsjkuolie'
 const localKeys='adwsfgrqhve', remoteKeys=['arrowleft','arrowright','arrowup','arrowdown','j','k','u','o','l','m','i']
 const localDown=onkeydown,localUp=onkeyup,localRandom=random.onclick
 let pc,link,ready=[false,false],sentAt=0,pingAt=0,rtt=0,lastPacket=0,role='',attempt=0
@@ -77,7 +78,7 @@ function connectChannel(channel,session){
   online=true;guest=role==='join';mode='select';clearTeams()
   ready=[false,false];release();lastPacket=performance.now();sentAt=pingAt=rtt=0
   leaveGame.hidden=false;pair.hidden=true;lanInfo.hidden=false
-  netmsg.textContent='已连接。双方都用 WASD 和 1P 键位。断开将结束当前对战。'
+  netmsg.textContent='已连接。双方都用 WASD、J K L、U O 和 I。断开将结束当前对战。'
   lobby.close();ui()
  }
  if(channel.readyState==='open')channel.onopen()
@@ -166,7 +167,7 @@ function netUI(){
  random.textContent=mode==='select'?'随机组队':'重新选人'
  go.disabled=mode==='select'?ready[j]||!validSquad(squads[j]):guest&&mode!=='play'
  go.textContent=mode==='select'?(ready[j]?'已锁定 · 等待对手':'锁定阵容　↵'):mode==='play'?'暂停　P':guest?'等待房主':({pause:'继续对战',end:'再战一场',round:'下一回合'})[mode]
- bar.innerHTML='<span>你是 '+(j+1)+'P　<kbd>WASD</kbd> 移动 / 跳 / 防　<kbd>F G</kbd> 拳踢　<kbd>R Q</kbd> 技能　<kbd>H</kbd> 必杀　<kbd>V</kbd> 闪避</span><span>'+
+ bar.innerHTML='<span>你是 '+(j+1)+'P　<kbd>WASD</kbd> 移动 / 跳 / 防　<kbd>J K</kbd> 拳踢　<kbd>U O</kbd> 技能　<kbd>L</kbd> 必杀　<kbd>I</kbd> 闪避</span><span>'+
  (mode==='select'?ready.map((v,i)=>(i+1)+'P '+(v?'已准备':'选人中')).join('　'):'房主控制继续与重赛')+'</span>'
 }
 // Local cursors, order and hero IDs stay off the wire until both sides lock.
@@ -201,7 +202,7 @@ function keyboard(e,down){
  if(lobby.open||info.open)return
  if(!online)return (down?localDown:localUp)(e)
  if(e.ctrlKey||e.metaKey||e.repeat)return
- const k=e.key.toLowerCase(),n=localKeys.indexOf(k)
+ const k=e.key.toLowerCase(),n=lanKeys.indexOf(k)
  if(mode==='select'&&n>=0){
   const j=+guest
   if(!down||ready[j])return
