@@ -1,5 +1,27 @@
-<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>极限对决 · 同屏双人</title>
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>极限对决 · 同屏与局域网双人</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#090919;color:white;font:bold 16px Arial,sans-serif;display:grid;place-items:center;min-height:100vh}main{width:min(100vw,159vh,1550px);background:radial-gradient(ellipse at center,#302050,#0d0c21 70%);container-type:inline-size}header,footer,section{display:flex;align-items:center;justify-content:space-between;padding:0 4%;height:5cqw}header{border-bottom:1px solid #ffffff21}strong{transform:skew(-12deg);font-size:2cqw;font-weight:1000}strong:before{content:"///";color:#ff365e;margin-right:1cqw;letter-spacing:-.15em}small{color:#aaa4c5;font:italic 900 1cqw Arial;letter-spacing:.15em;margin-left:1cqw}button{background:#211f37;border:1px solid #48445e;color:white;border-radius:5px;font:bold 1.1cqw Arial;padding:.65cqw 1.2cqw;cursor:pointer;margin-left:.6cqw}button:hover{filter:brightness(1.4)}canvas{display:block;width:100%}section{justify-content:center;gap:1cqw;height:5.4cqw}#go{background:#ff305d;box-shadow:0 0 25px #ff305d44;font-size:1.6cqw;transform:skew(-9deg);border:none;padding:.85cqw 5cqw}footer{border-top:1px solid #ffffff20;color:#bdb9d1;font-size:1cqw;margin-top:1cqw}b{color:#ff4569}b:last-child{color:#41caff}kbd{color:white;background:#25243a;border:1px solid #514c67;border-bottom-width:3px;padding:.25em .45em;border-radius:4px;margin:0 .2em}dialog{color:white;background:#19162e;border:1px solid #76699c;border-radius:12px;line-height:2;padding:30px}dialog::backdrop{background:#020312cf}
-</style><main><header><strong>极限对决<small>CLASH ARENA</small></strong><div><button id=help>⌨　操作说明</button><button id=full>⛶　全屏</button></div></header><canvas width=1440 height=720 id=cv></canvas><section><button id=random>⚄　随机选人</button><button id=go>开始对战　↵</button></section><footer id=bar></footer></main>
-<dialog id=info><strong>双人操作</strong><p>1P　A / D 移动　W 跳跃　S 防御　F 拳　R 技一　Q 技二　G 踢　H 必杀　V 闪避<br>2P　← / → 移动　↑ 跳跃　↓ 防御　J 拳　U 技一　O 技二　K 踢　L 必杀　M 闪避</p>全员第二技能，1P 按 Q，2P 按 O，独立冷却 8 秒。<br>铃心在两圈重合时再按键，影蛇和澜电可再次按键传送。<br>方向键或 WASD 选人，也可以点击头像轮流选择。<br>专属技能开局即可用，冷却 5 秒（影蛇 4.5 秒，赤铠 6 秒）。被动自动生效。<br>近身同时释放专属技能会互相弹开，双方冷却 1 秒。<br>拳命中后快速按踢或技能，可提前接招。<br>左右键控制朝向，绕后需手动转身。地面闪避默认后撤，配合方向可穿身。<br>防御只挡正面，举盾和格挡消耗盾条。松开防御恢复，破盾后回到 25 才能再挡。<br>攻击命中或受伤积攒能量，满格可发射必杀波。<br>每局 60 秒，超时血量高者胜，先赢两局获胜。<br>Enter 开始或继续　P 暂停　请切换到英文输入法。<br><button onclick="info.close()">知道了</button></dialog><script src=skills.js></script><script src=extra.js></script><script src=tricks.js></script><script src=combat.js></script><script src=game.js></script></html>
+
+#lobby{width:min(580px,94vw);padding:24px;line-height:1.6}
+#lobby h2{margin:0 0 14px}
+#lobby button{margin:4px 5px 4px 0;font-size:16px;padding:9px 14px}
+#lobby .primary,#lan{background:#5035a9;border-color:#897ae5}
+#lobby textarea{width:100%;background:#09091b;color:#ddd;border:1px solid #656080;border-radius:6px;padding:10px;resize:vertical;font:14px monospace;display:block}
+#lobby p{color:#d8d4f0;margin:12px 0}
+#netmsg{color:#69e8ce;margin:10px 0}
+#lobby label{display:block;margin:12px 0 4px}
+#lobby [hidden],button[hidden]{display:none}
+#go:disabled{opacity:.65;cursor:default}
+#lanInfo{color:#85edd9}
+</style><main><header><strong>极限对决<small>CLASH ARENA</small></strong><div><button id=lan>局域网联机</button><button id=help>⌨　操作说明</button><button id=full>⛶　全屏</button></div></header><canvas width=1440 height=720 id=cv></canvas><section><button id=random>⚄　随机选人</button><button id=go>开始对战　↵</button></section><footer id=bar></footer></main>
+<dialog id=lobby>
+<button id=exitLobby style="float:right">关闭</button><h2>局域网联机</h2>
+<div id=pair>
+<p>两台电脑连接同一局域网，打开同一版游戏。连接码包含网络信息，只私发给对手。请保持页面开启。<br>无法直连时可使用 <a style="color:#9bdfff" href="https://github.com/passiveZ/ZHOU#lan" target="_blank" rel="noreferrer">备用联机方式</a>。</p>
+<button class=primary id=hostGame>创建房间 · 1P</button><button id=joinGame>加入房间 · 2P</button>
+<div id=outbox hidden><label id=outlabel for=outcode></label><textarea id=outcode rows=3 readonly></textarea><button id=copyCode>复制完整连接码</button></div>
+<div id=inbox hidden><label id=inlabel for=incode></label><textarea id=incode rows=3 maxlength=32000 spellcheck=false></textarea><button class=primary id=applyCode></button></div>
+</div>
+<div id=netmsg role=status></div><button hidden id=leaveGame>断开并返回同屏模式</button>
+</dialog>
+<dialog id=info><p id=lanInfo hidden>联机时双方都用下方 1P 键位。Enter 准备，P 暂停，房主控制继续和下一局。</p><strong>双人操作</strong><p>1P　A / D 移动　W 跳跃　S 防御　F 拳　R 技一　Q 技二　G 踢　H 必杀　V 闪避<br>2P　← / → 移动　↑ 跳跃　↓ 防御　J 拳　U 技一　O 技二　K 踢　L 必杀　M 闪避</p>全员第二技能，1P 按 Q，2P 按 O，独立冷却 8 秒。<br>铃心在两圈重合时再按键，影蛇和澜电可再次按键传送。<br>方向键或 WASD 选人，也可以点击头像轮流选择。<br>专属技能开局即可用，冷却 5 秒（影蛇 4.5 秒，赤铠 6 秒）。被动自动生效。<br>近身同时释放专属技能会互相弹开，双方冷却 1 秒。<br>拳命中后快速按踢或技能，可提前接招。<br>左右键控制朝向，绕后需手动转身。地面闪避默认后撤，配合方向可穿身。<br>防御只挡正面，举盾和格挡消耗盾条。松开防御恢复，破盾后回到 25 才能再挡。<br>攻击命中或受伤积攒能量，满格可发射必杀波。<br>每局 60 秒，超时血量高者胜，先赢两局获胜。<br>Enter 开始或继续　P 暂停　请切换到英文输入法。<br><button onclick="info.close()">知道了</button></dialog><script src=skills.js></script><script src=extra.js></script><script src=tricks.js></script><script src=combat.js></script><script src=game.js></script><script src=lan.js></script></html>

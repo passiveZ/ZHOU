@@ -1,3 +1,4 @@
+let online=false,guest=false
 const c=cv.getContext('2d'),art=new Image,colors=['#ff345d','#29bdff'],names='烈风 霜刃 铁山 桃乐 影蛇 炎舞 赤铠 夜魅 雷克 星岚 零度 云宗 虎魄 绯鬼 音速 金狮 月绫 熔拳 白牙 翠翎 沙鹰 澜电 玄岳 铃心'.split(' '),types=['疾速型','均衡型','力量型','敏捷型'],keys=['adwsfgh',['arrowleft','arrowright','arrowup','arrowdown','j','k','l']],held={},pick=[0,1]
 art.src='faces.jpg'
 const extraArt=new Image
@@ -26,7 +27,7 @@ let g=c.createLinearGradient(0,230,0,420);g.addColorStop(0,'transparent');g.addC
 c.save();c.translate(j?846:594,0);c.transform(1,0,j?.28:-.28,1,0,0);rect(-4,0,8,419,f);rect(j?-17:15,0,2,419,f);c.restore()
 let x=j?1325:115;rect(x-44,300,88,39,f);label((j+1)+'P',x,330,30);label(names[i],j?1373:67,396,61,'white',j?'right':'left');let [name,desc,trait,tint]=skills[i],u=j?1149:291
 rect(u-242,196,484,98,'#09081be6')
-label((j?'U':'R')+'  '+name+' · '+desc,u,235,22,tint)
+label((j&&!online?'U':'R')+'  '+name+' · '+desc,u,235,22,tint)
 label(trait,u,273,22)
 label(types[i%4],j?1161:279,388,23,f)
 rect(u-242,103,484,41,'#0b081fe6')
@@ -34,7 +35,7 @@ label(normals[i][2],u,131,21,'#ffe490')
 {
  const [move,desc]=tricks[i]
  rect(u-242,146,484,48,'#0b081ff0')
- label((j?'O':'Q')+'  '+move+' · '+desc,u,178,21,tint)
+ label((j&&!online?'O':'Q')+'  '+move+' · '+desc,u,178,21,tint)
 }
 }
 label('选择角色',720,77,40);label('FIGHTER SELECT',720,109,17,'#bcaad6')
@@ -57,9 +58,10 @@ for(let i=0;i<count;i++){
 cv.onclick=e=>{
  if(mode!='select')return
  const a=cv.getBoundingClientRect(),x=e.offsetX*1440/a.width,y=e.offsetY*720/a.height
- tiles.forEach(([u,v],i)=>{if(x>=u&&x<u+104&&y>=v&&y<v+104){pick[turn]=i;turn^=1}})
+ tiles.forEach(([u,v],i)=>{if(x>=u&&x<u+104&&y>=v&&y<v+104){if(online){netPick(i);return}pick[turn]=i;turn^=1}})
 }
 function ui(){
+if(online){netUI();return}
 random.textContent=mode=='select'?'⚄　随机选人':'重新选人'
 go.textContent=({select:'开始对战　↵',play:'暂停　P',pause:'继续对战',end:'再战一场',round:'下一回合'})[mode]
 bar.innerHTML=['A D|W|S|F|G|R|Q|H|V','← →|↑|↓|J|K|U|O|L|M'].map((s,j)=>'<span><b style="color:'+colors[j]+'">'+(j+1)+'P　</b>'+s.split('|').map((k,i)=>'<kbd>'+k+'</kbd>'+['移动','跳','防','拳','踢','技一','技二','必杀','闪'][i]).join(' ')+'</span>').join('')
@@ -255,7 +257,7 @@ for(const p of players){
 }
 players.forEach((p,j)=>{let f=colors[j];c.save();if(j){c.translate(1440,0);c.scale(-1,1)}face(p.i,28,28,92,92);rect(130,64,510,32,'#421934');rect(130,64,5.1*p.trail,32,'#ffdb89');rect(130,64,5.1*p.hp,32,f);rect(130,64,5.1*p.hp,5,'#fff6');rect(130,106,250,12,'#403357');rect(130,106,p.en*2.5,12,p.en==100?'gold':'cyan');c.restore()
 label((j+1)+'P   '+names[p.i]+'   '+'★'.repeat(wins[j]),j?1309:131,54,33,'white',j?'right':'left')
-if(p.en==100)label('必杀 '+(j?'L':'H'),j?1000:440,124,22,'gold')
+if(p.en==100)label('必杀 '+(j&&!online?'L':'H'),j?1000:440,124,22,'gold')
 label(p.hp+' / 100',j?854:586,55,22)
 if(p.window&&p.chain>1){
  c.save();c.shadowBlur=10;c.shadowColor='#11051e'
@@ -278,5 +280,5 @@ function frame(now){if(mode==='select'){
  const state=pick.join(',')+':'+turn+':'+art.naturalWidth+':'+extraArt.naturalWidth
  if(state!==cached){select();cached=state}
  last=now
-}else{cached='' ;last=Math.max(last,now-100);while(last<now){if(mode=='play'){tick();if(!impact)t++}last+=1000/60}draw()}requestAnimationFrame(frame)}
+}else{cached='' ;last=Math.max(last,now-100);while(last<now){if(!guest&&mode=='play'){tick();if(!impact)t++}last+=1000/60}draw()}if(online&&!guest)broadcast(now);requestAnimationFrame(frame)}
 requestAnimationFrame(frame)
