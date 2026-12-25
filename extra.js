@@ -7,10 +7,10 @@ function beginExtra(p,a){
  case 8:a.x=q.x;break
  case 10:a.hits=2;break
  case 11:
-  p.burn=p.slow=0
-  p.guard=Math.min(100,p.guard+30)
-  if(p.guard>=25)p.broken=false
-  p.rest=0;break
+  if((q.x-p.x)*p.dir>0&&Math.abs(q.x-p.x)<=480&&Math.abs(q.y-p.y)<165&&hit(p,q,8)){
+   q.x=clamp(p.x+p.dir*148);q.stun=19;p.qi=Math.min(3,(p.qi||0)+1)
+  }
+  break
  case 12:p.v=p.y===600?-18:12;break
  case 13:
   if(p.hp<=6||p.en===100){
@@ -108,6 +108,10 @@ function drawExtra(p,a,f){
   break
  case 9:oval(Math.max(30,248-a.age*3),105);oval(26+wave,26+wave);break
  case 10:rect(-13,-310,26,315,f);label('×'+a.hits,0,-321,24);break
+ case 11:
+  c.scale(a.dir,1)
+  for(let n=0;n<3;n++){c.translate(145-a.age*2,0);oval(62,103-n*16)}
+  break
  case 12:if(a.landed)oval(228,28);else oval(89,122);break
  case 15:oval(233,27);for(let x of [-233,233])rect(x,-65,4,66,f);break
  default:oval(89+wave,136);label(tricks[p.i][0],0,-155,22,f)

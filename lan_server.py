@@ -13,7 +13,7 @@ clients = []
 files = {'index.html':'text/html; charset=utf-8'}
 for name in ['game','skills','combat','extra','tricks','lan','teams']:
     files[name+'.js'] = 'application/javascript'
-for name in ['arena','faces','challengers','relay']:
+for name in ['arena','faces','challengers','relay','season']:
     files[name+'.jpg'] = 'image/jpeg'
 
 def request(conn, req):

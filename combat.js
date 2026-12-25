@@ -11,7 +11,7 @@ const normals=[
  [[6,22,189,8],[10,32,218,13],'充能 · 拳中额外蓄能'],
  [[4,16,168,7],[8,28,220,12],'快拳 · 连拳收招极快'],
  [[8,26,183,10],[12,36,217,15],'冰锋 · 减速敌人时增伤'],
- [[6,23,196,8],[11,33,224,12],'推掌 · 拳中推远对手'],
+ [[5,20,188,8],[9,31,232,12],'云腿 · 每层气加伤 3，满气击飞'],
  [[5,22,174,9],[9,32,212,13],'虎爪 · 拳击可打高空'],
  [[6,21,176,8],[10,31,225,13],'狂怒 · 残血出拳更快'],
  [[4,17,164,7],[8,26,217,11],'音步 · 踢击快速前滑'],
@@ -41,11 +41,19 @@ function normalHit(p,q,poses){
  const a=poses[p.j],b=poses[q.j],gap=(b.x-a.x)*p.dir
  if(gap<0||gap>range||a.y-b.y>(high?320:150)||b.y-a.y>155)return
  let damage=base
+ if(i===11&&kick)damage+=3*(p.qi||0)
+ if(i===28&&kick&&p.y<600)damage+=2
+ if(i===32&&gap>=190)damage+=3
  if(i===4&&p.dir===q.dir)damage+=6
  if(i===10&&q.slow)damage+=3
  if(i===21&&kick&&p.y<600)damage+=4
  if(!hit(p,q,damage,-1,p.dir,i===2||i===6&&kick||i===26&&!kick?12:0))return
  if(!kick)p.cancel=11
+ if(i===11&&kick){if(p.qi===3)q.v=-18;p.qi=0}
+ if(i===29&&!kick)q.x=clamp(q.x-p.dir*55)
+ if(i===30&&kick)q.x=clamp(q.x+p.dir*95)
+ if(i===31&&!kick&&q.mark)q.mark=Math.min(180,q.mark+30)
+ if(i===32)p.evadeCD=Math.max(0,p.evadeCD-12)
  if(i===24&&kick)p.evadeCD=Math.max(0,p.evadeCD-20)
  if(i===25&&!kick&&q.burn)q.burn=Math.min(100,q.burn+20)
  if(i===27&&kick&&p.y<600)p.en=Math.min(100,p.en+9)
@@ -54,7 +62,7 @@ function normalHit(p,q,poses){
  if(i===5&&kick)q.burn=Math.max(q.burn,41)
  if(i===7&&kick)heal(p,2)
  if(i===8&&!kick)p.en=Math.min(100,p.en+8)
- if((i===11||i===19)&&!kick)q.x=clamp(q.x+p.dir*(i===11?85:45))
+ if(i===19&&!kick)q.x=clamp(q.x+p.dir*45)
  if(i===15&&!kick)q.x=clamp(p.x+p.dir*120)
  if(i===17&&!kick||i===22&&kick)q.v=-14
  if(i===20&&kick)p.x=clamp(p.x-75*p.dir)

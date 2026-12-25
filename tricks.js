@@ -10,7 +10,7 @@ const tricks=[
  ['落雷','锁定敌方脚下，延迟劈落'],
  ['星核','放出引力场，收缩后爆炸'],
  ['冰墙','在前方拦截两发飞弹'],
- ['调息','净化减速与灼烧，恢复 30 盾'],
+ ['揽云','前方牵引，命中攒一层气'],
  ['虎坠','腾空后砸地，震飞近敌'],
  ['血祭','消耗 6 血换取 45 能量'],
  ['错拍','向前发出两道间隔音浪'],
@@ -53,8 +53,12 @@ function updateTrick(p){
  }else if(!p.trickCD){
   delete buffer[key]
   p.trickCD=480
-  const f=p.field={age:0,x:p.x,y:p.y,dir:p.dir,life:[54,180,120,240,180,180,120,180,46,84,210,30,90,32,55,210,24,330,200,180,180,240,120,56,120,64,120,120][p.i]}
+  const f=p.field={age:0,x:p.x,y:p.y,dir:p.dir,life:[54,180,120,240,180,180,120,180,46,84,210,30,90,32,55,210,24,330,200,180,180,240,120,56,120,64,120,120,65,90,70,50,46][p.i]}
   if(p.i===24){p.evadeCD=0;p.haste=120}
+  if(p.i===28)p.v=-15
+  if(p.i===30){p.atk=p.length=60;p.kind=4;p.walk=0;p.v=0}
+  if(p.i===31)f.x=players[1-p.j].x
+  if(p.i===32)f.x=clamp(p.x+p.dir*202)
   if(p.i<16)beginExtra(p,f)
   if(p.i===16){
    const h=p.history[0]
@@ -72,7 +76,8 @@ function fieldTick(p){
  const q=players[1-p.j],f=skills[p.i][3]
  const close=(r,h)=>Math.abs(q.x-a.x)<r&&Math.abs(q.y-a.y)<h
  const strike=d=>hit(p,q,d,-1,Math.sign(q.x-a.x)||p.dir)
- if(p.i>=24)relayField(p,a)
+ if(p.i>=28)seasonTick(p,a)
+ else if(p.i>=24)relayField(p,a)
  if(p.i<16)extraTick(p,q,a,strike)
  switch(p.i){
  case 17:
@@ -146,6 +151,7 @@ function drawTrick(p){
  rect(x-188,607,376,36,'#09071de6')
  label((online?'O':trickKey(p).toUpperCase())+'   '+tricks[p.i][0]+'   '+(again?'再按':p.trickCD?(p.trickCD/60).toFixed(1)+'s':'就绪'),x,633,22,again||!p.trickCD?f:'#c7c1dd')
  if(!a)return
+ if(p.i>=28)return drawSeason(p,a,f)
  if(p.i<16)return drawExtra(p,a,f)
  c.save();c.translate(a.x,[17,19].includes(p.i)?588:p.i===20?a.y:a.y-130)
  c.strokeStyle=c.shadowColor=f;c.shadowBlur=12;c.lineWidth=5

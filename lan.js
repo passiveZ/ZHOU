@@ -104,7 +104,7 @@ function createPeer(side){
  session.onconnectionstatechange=()=>{
   if(pc===session&&session.connectionState==='failed')failedPair()
  }
- if(side==='host')connectChannel(session.createDataChannel('clash-v2'),session)
+ if(side==='host')connectChannel(session.createDataChannel('clash-v3'),session)
  else session.ondatachannel=e=>{if(session===pc)connectChannel(e.channel,session)}
  return session
 }
@@ -119,7 +119,7 @@ async function localCode(session){
  const desc=session.localDescription
  const sdp=addLocalAddress(desc.sdp,session.lanIP)
  if(!desc.sdp.includes('a=candidate:'))throw Error('没有可用网络地址。请允许本地网络访问，或按项目说明使用备用联机。')
- outcode.value='CLASH2-'+btoa(JSON.stringify({type:desc.type,sdp}))
+ outcode.value='CLASH3-'+btoa(JSON.stringify({type:desc.type,sdp}))
  outlabel.textContent=role==='host'?'① 将邀请码发给 2P':'② 将应答码发回房主，等待连接'
  const routes=sdp.split('\r\n').filter(s=>s.startsWith('a=candidate:'))
  outbox.hidden=false
@@ -146,7 +146,7 @@ applyCode.onclick=async()=>{
  let desc
  try{
   const code=incode.value.replace(/\s/g,'')
-  if(!code.startsWith('CLASH2-'))throw Error()
+  if(!code.startsWith('CLASH3-'))throw Error()
   desc=JSON.parse(atob(code.slice(7)))
   if(desc.type!==(host?'answer':'offer')||typeof desc.sdp!=='string'||!desc.sdp.includes('m=application')||/m=(audio|video)/.test(desc.sdp))throw Error()
  }catch{netmsg.textContent=host?'请粘贴对方完整的应答码。':'请粘贴房主完整的邀请码。';return}
@@ -166,7 +166,7 @@ function netUI(){
  random.disabled=mode==='select'?ready[j]:guest
  random.textContent=mode==='select'?'随机组队':'重新选人'
  go.disabled=mode==='select'?ready[j]||!validSquad(squads[j]):guest&&mode!=='play'
- go.textContent=mode==='select'?(ready[j]?'已锁定 · 等待对手':'锁定阵容　↵'):mode==='play'?'暂停　P':guest?'等待房主':({pause:'继续对战',end:'再战一场',round:'下一回合'})[mode]
+ go.textContent=mode==='select'?(ready[j]?'已锁定 · 等待对手':'锁定阵容　↵'):mode==='play'?'暂停　Esc':guest?'等待房主':({pause:'继续对战',end:'再战一场',round:'下一回合'})[mode]
  bar.innerHTML='<span>你是 '+(j+1)+'P　<kbd>WASD</kbd> 移动 / 跳 / 防　<kbd>J K</kbd> 拳踢　<kbd>U O</kbd> 技能　<kbd>L</kbd> 必杀　<kbd>I</kbd> 闪避</span><span>'+
  (mode==='select'?ready.map((v,i)=>(i+1)+'P '+(v?'已准备':'选人中')).join('　'):'房主控制继续与重赛')+'</span>'
 }
@@ -206,11 +206,11 @@ function keyboard(e,down){
  if(mode==='select'&&n>=0){
   const j=+guest
   if(!down||ready[j])return
-  if(n<4)pick[j]=(pick[j]+[count-1,1,cols,cols][n])%count
+  if(n<4)pick[j]=moveCursor(pick[j],n)
   if(n===4||n===5)editTeam(j,pick[j],n===5)
   return
  }
- if(k==='enter'||k==='p'){
+ if(k==='enter'||k==='escape'){
   e.preventDefault()
   if(down&&(k==='enter'||mode==='play'||mode==='pause'))next()
  }else if(n>=0){

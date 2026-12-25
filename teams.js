@@ -47,7 +47,7 @@ function startBout(){
   const prev=continuing&&old[j].i===i?old[j]:null
   const hp=prev?prev.hp:100
   return {i,j,x:j?1070:370,y:600,v:0,guard:100,evade:0,evadeCD:0,hp,trail:hp,
-   cd:prev?.cd||0,trickCD:prev?.trickCD||0,rideCD:prev?.rideCD||0,bloom:prev?.bloom,
+   cd:prev?.cd||0,trickCD:prev?.trickCD||0,rideCD:prev?.rideCD||0,qi:prev?.qi||0,bloom:prev?.bloom,
    flash:0,slow:0,burn:0,shield:prev?prev.shield:i===10,en:prev?prev.en:i===8?50:0,stun:0,atk:0,dir:j?-1:1}
  })
  for(const k in held)held[k]=false
@@ -93,4 +93,70 @@ function relayField(p,a){
  if(p.i===26&&a.age%30===29&&p.y===600&&!p.stun&&Math.abs(p.x-a.x)<65){
   if(p.hp<100){heal(p,3);feedback(p,'+3',skills[26][3])}
  }
+}
+
+skills.push(
+ ['焰翼冲','冲刺升空，挑飞敌人','空袭 · 腾空攻击加伤 2','#ff963d'],
+ ['浪涌','贴地水弹命中减速','乘潮 · 攻击减速目标加伤 2','#53e8ff'],
+ ['犀角撞','冲撞击退，重创盾条','重压 · 格挡犀锋多耗 5 盾','#ffce71'],
+ ['花印','飞花命中标记对手','汲露 · 攻击花印目标回 2 血','#ff83ae'],
+ ['月牙斩','中距斩击，命中后撤','残步 · 拳脚命中缩短闪避冷却','#bd97ff'])
+normals.push(
+ [[4,19,170,7],[9,30,210,12],'飞踢 · 空中踢再加伤 2'],
+ [[6,23,189,9],[10,32,216,13],'潮钩 · 拳击拉近敌人'],
+ [[9,29,181,12],[13,39,209,16],'重蹄 · 踢击大幅击退'],
+ [[5,21,178,8],[9,30,225,12],'蔓生 · 拳击延长花印'],
+ [[6,22,186,9],[11,35,246,12],'剑尖 · 远端踢击加伤 3'])
+tricks.push(
+ ['俯冲','跃起后向前俯冲砸地'],
+ ['逆潮','召唤回流拖向原地'],
+ ['铁阵','定身一秒减伤，结束时震地'],
+ ['荆棘','脚下种刺，延迟缠住地面敌人'],
+ ['留痕','前方留剑痕，延迟再斩'])
+function seasonTick(p,a){
+ const q=players[1-p.j],free=q.evade<=4&&!q.rush&&!q.roll
+ const strike=n=>hit(p,q,n,-1,Math.sign(q.x-a.x)||a.dir)
+ switch(p.i){
+ case 28:
+  if(a.age===12)p.v=22
+  if(a.age>=12&&!a.landed){
+   if(p.y<600&&!p.stun)p.x=clamp(p.x+a.dir*14)
+   if(p.y===600){
+    a.landed=true;a.life=a.age+12
+    if(Math.abs(q.x-p.x)<193&&q.y>540&&hit(p,q,14,-1,Math.sign(q.x-p.x)||a.dir))q.v=-14
+   }
+  }
+  a.x=p.x;a.y=p.y;break
+ case 29:
+  if(free&&Math.abs(q.x-a.x)<430&&q.y>540&&!q.block){
+   q.x=clamp(q.x+Math.sign(a.x-q.x)*Math.min(5,Math.abs(a.x-q.x)))
+   q.slow=Math.max(q.slow,18)
+  }
+  break
+ case 30:
+  if(a.age===59&&Math.abs(q.x-a.x)<260&&q.y===600&&strike(13))q.v=-15
+  break
+ case 31:
+  if(a.age===35&&q.y>555&&Math.abs(q.x-a.x)<145&&strike(10))q.stun=29
+  break
+ case 32:
+  if((a.age===1||a.age===33)&&Math.abs(q.x-a.x)<156&&Math.abs(q.y-a.y)<170)strike(8)
+  break
+ }
+}
+function drawSeason(p,a,f){
+ c.save();c.strokeStyle=c.shadowColor=f;c.lineWidth=5;c.shadowBlur=12
+ const slash=p.i===32
+ c.translate(a.x,slash?a.y-135:p.i===28&&!a.landed?p.y-125:584)
+ const radius=[193,430,260,145,156][p.i-28]
+ c.beginPath();c.ellipse(0,0,radius,slash?114:26,0,0,7);c.stroke()
+ if(slash){
+  c.globalAlpha=a.age<10||a.age>=33?1:.3
+  c.rotate(-a.dir*.48);rect(-148,-5,296,10,f)
+ }else if(p.i===31){
+  for(let i=-2;i<=2;i++)label('▲',i*52,0,a.age<35?23:58,f)
+ }else if(p.i===29){
+  for(let j of [-1,1])label(j<0?'≫':'≪',j*(380-a.age%30*11),-24,42,f)
+ }else label(tricks[p.i][0],0,-33,24,f)
+ c.restore()
 }

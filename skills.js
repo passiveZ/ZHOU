@@ -10,7 +10,7 @@ const skills=[
 ['雷霆炮','发射高速直线炮弹','蓄电 · 开局获得 50 能量','#fff170'],
 ['引星索','拉近对手，方便接拳','连击 · 拳击收招更快','#6effee'],
 ['极寒领域','近距离冻结对手 1 秒','冰盾 · 每局首次受击免伤','#84dfff'],
-['回天掌','推开对手并回弹飞弹','静气 · 防御时积攒能量','#f3e6c4'],
+['化劲','半秒内接正面攻击，反击满气','云气 · 格挡攒气，最多三层','#88ffed'],
 ['猛虎升龙','升空上勾拳，击飞敌人','猎空 · 对空伤害增加 5','#ffa03a'],
 ['血焰','消耗 5 血释放强力血球','逆鳞 · 低于 30 血时吸血 3','#ff476c'],
 ['双重音爆','发射高低两道音波','共振 · 命中额外获得 8 能量','#4fffe2'],
@@ -57,8 +57,7 @@ function cast(p,q){
  case 8:fire(32,140,15);break
  case 9:if(near(640)){if(hit(p,q,10)){q.x=clamp(p.x+d*125);q.stun=31}}break
  case 10:if(near(305,245)){if(hit(p,q,7,-1,Math.sign(q.x-p.x)||d))q.stun=60}break
- case 11:for(let o of shots)if(o.p!==p){o.p=p;o.v=Math.abs(o.v)*d}
- if(near(350)&&hit(p,q,14)){q.x=clamp(q.x+d*280)}break
+ case 11:p.parry=30;p.atk=p.length=40;break
  case 12:p.v=-19;if(near(225,380)){if(hit(p,q,20))q.v=-24}break
  case 13:p.hp=Math.max(1,p.hp-5);fire(17,125,24);break
  case 14:fire(19,205,9);fire(15,50,9);break
@@ -93,6 +92,11 @@ function cast(p,q){
   break
  case 25:fire(18,135,10);break
  case 26:if(near(218))hit(p,q,16,-1,d,20);break
+ case 28:dash(200);p.v=-17;if(near(390,235)&&hit(p,q,14))q.v=-19;break
+ case 29:fire(16,78,12);break
+ case 30:dash(240);if(near(410,140)&&hit(p,q,16,-1,d,10))q.x=clamp(q.x+d*112);break
+ case 31:fire(18,160,11);break
+ case 32:if(near(290,150)&&hit(p,q,14))p.x=clamp(p.x-d*120);break
  case 27:fire(21,150,8);fire(11,98,8);break
  case 23:
   dash(185)
@@ -109,7 +113,7 @@ function skillUI(p){
  rect(x-188,645,376,56,'#0c0925')
  rect(x-188,697,376*(1-p.cd/cooldown(p.i)),4,f)
  label((online||p.j?'U':'R')+'   '+name+'   '+(p.cd?(p.cd/60).toFixed(1)+'s':'就绪'),x,681,25,p.cd?'#aba6bd':f)
- let state=p.stun>35?'冻结':p.burn?'灼烧':p.slow?'减速':p.shield?(p.i===22?'铁壁':'冰盾'):p.haste?'疾跑':p.flash?name:''
+ let state=p.parry?'化劲':p.mark?'花印':p.stun>35?'冻结':p.burn?'灼烧':p.slow?'减速':p.shield?(p.i===22?'铁壁':'冰盾'):p.haste?'疾跑':p.flash?name:''
  if(state)label(state,p.x,Math.max(165,p.y-305),24,p.burn?'orange':p.slow?'cyan':'white')
  if(!p.flash)return
  c.save();c.translate(p.x,p.y-130);c.scale(p.dir,1);c.globalAlpha=p.flash/32;c.strokeStyle=f;c.lineWidth=9;c.shadowBlur=18;c.shadowColor=f
