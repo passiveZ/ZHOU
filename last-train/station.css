@@ -101,3 +101,51 @@ dialog h2{margin-bottom:15px}
 @media(max-height:500px) and (orientation:landscape){
 .duo{max-width:280px}.lobby{padding:22px 5%;background-size:auto,cover}
 }
+.express{padding:clamp(26px,6vw,75px) 5%;background:linear-gradient(90deg,#080e10fa,transparent),url(dawn.webp) center/cover;border-radius:5px;margin:18px 0}
+.express p{max-width:430px;color:#efe8dc;text-shadow:1px 1px 5px #000}
+.express h2{margin-top:10px}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(275px,100%),1fr));gap:14px;margin:15px 0}
+.choices button{padding:26px;text-align:left;align-items:flex-start;flex-direction:column;gap:10px;border-top:3px solid #759c91}
+.choices button:nth-child(2){border-top-color:#c35b46}
+.choices b{font:bold 24px var(--title)}
+.choices p,.choices small{font-weight:400}
+.choices p{flex:1}
+.resources{display:flex;gap:18px;color:var(--mint)}
+.rail{display:grid;grid-template-columns:repeat(8,1fr);text-align:center;color:var(--soft);font-size:14px;padding:24px 0;background:#111a1a;margin:20px 0}
+.rail div{position:relative}
+.rail div:not(:last-child):before{content:'';position:absolute;width:100%;height:2px;top:7px;left:50%;background:var(--line)}
+.rail i{border-radius:50%;width:16px;height:16px;margin:0 auto 12px;display:block;border:2px solid #566764;background:#121a1a;position:relative}
+.rail .now i{background:#e14831;border-color:#ffc78d;box-shadow:0 0 14px #fa553a}
+.rail .past i,.rail .past:before{background:var(--mint)}
+.rail .now{color:var(--gold)}
+input,textarea{width:100%;font:16px/1.6 monospace;background:#081111;border:1px solid var(--line);color:var(--gold);padding:10px;resize:none}
+.panorama{display:block;width:100%;height:min(38svh,400px);object-fit:cover}
+.tickets{display:grid;gap:9px}
+.tickets button{justify-content:space-between;background:#d9d4ba;color:#192625;border:2px dashed #807964;font:600 17px monospace}
+.tickets button:hover{background:#f0e9cd}
+.tickets div{display:flex;align-items:center;gap:28px}
+.tickets small{color:#3d4a46}
+.tickets em{font:bold 18px var(--title);border:2px solid #9b3426;color:#9b3426;transform:rotate(-8deg);padding:2px 6px}
+.switches{width:min(80vw,48svh,480px);margin:20px auto;display:grid;grid-template-columns:repeat(var(--n),1fr);gap:2px;position:relative}
+.switches button{padding:0;border-radius:2px;aspect-ratio:1;color:#566764;min-height:0;min-width:0}
+.switches svg{stroke-width:6;stroke:currentColor;fill:var(--ink);width:100%;max-height:100%;pointer-events:none}
+.switches .lit{color:var(--mint);background:#15362f}
+.switches .fixed{border-color:var(--gold);opacity:1}
+.switches:before,.switches:after{position:absolute;content:'▶';font-size:22px;color:var(--gold)}
+.switches:before{right:102%;top:calc(50% / var(--n));transform:translateY(-50%)}
+.switches:after{left:102%;bottom:calc(50% / var(--n));transform:translateY(50%)}
+.suspects,.lights{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-width:830px;margin:16px auto}
+.suspects .frame{display:flex;align-items:center;justify-content:flex-start;aspect-ratio:4/5}
+.suspects img{flex:none}
+.lights button{aspect-ratio:1;font-size:clamp(20px,4vw,40px);color:var(--mint);opacity:1;transition:none}
+.lights .flash{background:#ffe2a0;color:#160c02;box-shadow:inset 0 0 0 4px #e1914e}
+.entry{text-align:center;font:26px monospace;color:var(--gold);margin:20px}
+@media(max-width:660px){
+ .rail{font-size:11px;margin:12px 0;padding:17px 0}
+ .resources{font:600 13px system-ui;gap:7px}
+ .choices button{gap:6px;padding:16px}.choices b{font-size:20px}
+ .tickets button{padding:5px;font-size:14px;gap:4px}.tickets div{display:block}.tickets small{display:block}
+ .tickets em{font-size:14px}.tickets code{font-size:12px}
+ .suspects .frame{aspect-ratio:1/2}.suspects{gap:3px}
+ .order{font-size:12px!important}
+}
