@@ -7,7 +7,7 @@ const Soundscape=(()=>{
  try{Object.assign(mix,JSON.parse(localStorage.getItem(key)))}catch{}
  const tracks={};
  const levels={station:[.18,1],cabin:[.55,.95],moving:[1,.33],silent:[0,0]};
- const atStation=['home','journey','archive','zero','zeroEnd','story','storyEnd','party','partyEnd','secret','duo','duoPlay','duoEnd'];
+ const atStation=['patrol','patrolEnd','patrolRun','home','journey','archive','zero','zeroEnd','story','storyEnd','party','partyEnd','secret','duo','duoPlay','duoEnd'];
  const lines=[
    '各位旅客，这是今晚最后一趟车。请看一看，你身边的人。',
    '请出示车票，依次接受查验。请勿遮挡面部。',
@@ -95,6 +95,25 @@ const Soundscape=(()=>{
    const el=tracks.knock;el.currentTime=0;
    el.play().catch(()=>{});
  }
+ // Lazily load footsteps and camera effects. Local files can play directly.
+ function effect(name,gain=1,pan=0,pitch=1){
+   if(!enabled||document.hidden||!mix.effects)return;
+   let el=tracks[name];
+   if(!el){
+    el=tracks[name]=new Audio(name+'.mp3');
+    if(location.protocol!=='file:'&&ctx?.createStereoPanner){
+     try{
+      el.balance=ctx.createStereoPanner();
+      ctx.createMediaElementSource(el).connect(el.balance).connect(ctx.destination);
+     }catch{}
+    }
+   }
+   if(el.balance)el.balance.pan.value=Math.max(-1,Math.min(1,pan));
+   el.volume=Math.min(1,mix.effects*gain/100);
+   el.preservesPitch=false;el.playbackRate=pitch;
+   el.currentTime=0;
+   el.play().catch(()=>{});
+ }
  function settings(){
    const names={railbed:'列车',storm:'雨声',effects:'交互和警报',voice:'列车广播'};
    popup('声音设置',Object.keys(names).map(k=>'<label class="row">'+names[k]+'<input type="range" style="width:47%;margin-left:auto" min="0" max="100" data-vol="'+k+'" value="'+mix[k]+'"><output>'+mix[k]+'</output></label>').join('')+'<p>音量会保留。每次重新打开页面时声音默认关闭。</p>',[[enabled?'全部静音':'开启声音',()=>set(!enabled)],['完成']]);
@@ -123,5 +142,5 @@ const Soundscape=(()=>{
    };
    document.getElementById('sheet').addEventListener('close',clearSpeech,{once:true});
  }
- return {cue,knock,settings,announce,place:change,radio};
+ return {cue,knock,settings,announce,place:change,radio,effect};
 })();

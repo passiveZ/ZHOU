@@ -45,6 +45,7 @@ function pair(car,i,odd=true,caption='异常'){
 let screen='home';
 function page(id,title,html,scroll=true){
   if(screen==='live'&&id!=='live')window.dispatchEvent(new Event('leave-live'));
+  if(screen==='patrolRun'&&id!==screen)window.dispatchEvent(new Event('leave-patrol'));
   screen=id;Soundscape.place(id);$('line').textContent=title;
   stage.className=id==='home'?'lobby':'panel';
   stage.innerHTML=html;
@@ -58,6 +59,7 @@ function home(){
     <h1>末班车<span class="stamp">查无此人</span></h1>
     <p>上车的有十五个人。下车的，未必都是人。</p>
     <div class="menu">
+      <button data-do="patrol"><i>新</i><span><b>地下夜巡</b><small>第一人称 · 双面取证</small></span></button>
       <button data-do="checkpoint"><i>00</i><span><b>检票口</b><small>逐人盘查 · 三夜二十人</small></span></button>
       <button data-do="watch"><i>01</i><span><b>异常监控</b><small>${reel?.phase==='report'?'查看复盘 · '+reel.points+' 分':reel?'继续第 '+(reel.index+1)+' 段录像':'回看录像，截获变形瞬间'}</small></span></button>
       <button data-do="detect"><i>02</i><span><b>经典值班</b><small>${old&&old.phase!=='end'?'继续第 '+(old.level+1)+' 节车厢':'经典三关 · 十二宗疑案'}</small></span></button>
@@ -185,7 +187,7 @@ const actions={
 };
 stage.onclick=e=>{
   const el=e.target.closest('[data-do]');if(!el)return;
-  const [cmd,n]=el.dataset.do.split(':');tone();actions[cmd](Number(n));
+  const [cmd,n]=el.dataset.do.split(':');if(cmd!=='patrolShoot')tone();actions[cmd](Number(n));
 };
 $('home').onclick=home;
 $('files').onclick=()=>screen==='archive'?home():archive();
