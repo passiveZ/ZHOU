@@ -1,0 +1,179 @@
+'use strict';
+function badgeEvidence(){
+ let classic=0;
+ try{classic=Number(localStorage.getItem('last-train-v1-best'))}catch{}
+ const guard=load('vigil-best',[0,0,0]);
+ const gate=load('gate-stats',{wins:0,best:0});
+ const mask=load('mirror-ends',[]);
+ const ranks=Object.values(load('cases-v1',{ranks:{}}).ranks);
+ const team=load('two');
+ const patrol=load('patrol-log',{pages:[],wins:[0,0],perfect:0});
+ const lab=load('yard-log',{count:0,perfect:0});
+
+ return [
+  ['初见','首次取证成功',progress.found.length>=1],
+  ['放映员','收录 5 份异常',progress.found.length>=5],
+  ['全知之眼','收齐 15 份异常',progress.found.length===15],
+  ['最后一帧','完成九段录像',progress.runs>0],
+  ['辨谎','经典值班答对一节并完成结算',classic>=1],
+  ['到站平安','经典值班三节全对',classic===3],
+  ['路线员','封锁线结算达 500 分',stats.best>=500],
+  ['潮声','封锁线抵达海岸',stats.win>0],
+  ['日历','每日挑战结算取得分数',Object.values(stats.daily).some(x=>x>0)],
+  ['寻人','调查故事完成一次结局',storyEnds.length>0],
+  ['家书','找到故事的隐藏结局',storyEnds.includes(3)],
+  ['逆时针','收齐调查故事四种结局',storyEnds.length===4],
+  ['快门','守夜结算达 500 分',Math.max(...guard)>=500],
+  ['不眠','深夜或无尽结算达 2000 分',Math.max(guard[1],guard[2])>=2000],
+  ['同行者','完成一局谁没车票',load('party-finished',false)],
+  ['摆渡人','通过零号车厢',load('zero-win',false)],
+  ['检票员','三夜检票坚持到最后一位乘客离站',gate.wins>0],
+  ['分毫不差','连续 20 人检票全部正确',gate.best>=2950],
+  ['借来的脸','在镜中来客经历一种结局',mask.length>0],
+  ['第二张票','镜中来客全对后再买一张票',mask.includes(3)],
+  ['千面','收集镜中来客全部四种结局',mask.length===4],
+  ['见习侦探','破解十二宗疑案的任意一案',ranks.length>0],
+  ['卷宗归档','完成十二宗疑案的全部案件',ranks.length===12],
+  ['星夜','十二宗疑案收齐 36 颗星',ranks.reduce((x,y)=>x+y,0)===36],
+  ['接线员','在隔窗密语完成五关核验',team?.stage===5],
+  ['留声','夜巡时找回第一篇手记',patrol.pages.length>0],
+  ['夜巡员','在主线夜巡完成三站',patrol.wins.some(n=>n>0)],
+  ['逐影','在追猎模式下通过主线夜巡',patrol.wins[1]>0],
+  ['第四张底片','找回主线夜巡的三篇手记',patrol.pages.length===3],
+  ['孤灯','单次主线巡查中找齐手记，无失误且未点提示差异',patrol.perfect>0],
+  ['异乡人','通过任一图纸室挑战',lab.count>0],
+  ['领航员','图纸室挑战取回暗号，无失误且未点提示差异',lab.perfect>0]
+ ];
+}
+const Career=(()=>{
+ const dataKey='career-v1';
+ const state=load(dataKey,{owned:[],unread:[],wear:-1,cover:0});
+ const btn=railButton;
+ const art=[
+  ['night','雾港末班',0,50],['dawn','日出时分',2,52],['platform','三个她',4,51],
+  ['mirror','镜中倒影',6,56],['zero','沉没的时钟',8,50],['lantern','花灯夜渡',12,79]
+ ];
+ const rank=['见习列车员','夜班乘务员','巡查员','站务长','雾港督察','特级调度员','终身站长'];
+ const min=[0,3,6,10,16,24,32];
+ const route=[...Array(4).fill('watch'),'classic','classic','journey','journey','journey','story','story','story',
+   'vigil','vigil','party','zero','checkpoint','checkpoint','mirror','mirror','mirror',
+   'casebook','casebook','casebook','duo','patrol','patrol','patrol','patrol','patrol','yard','yard'];
+ const place={watch:'异常监控',classic:'经典三关',journey:'封锁线',story:'第六张票',vigil:'守夜',
+  party:'谁没车票',zero:'零号车厢',checkpoint:'检票口',mirror:'镜中来客',casebook:'十二宗疑案',duo:'隔窗密语',patrol:'地下夜巡',yard:'图纸室'};
+ const records=new Set(['records','line-stats','sixth-ends','vigil-best','party-finished','zero-win','gate-stats','mirror-ends','cases-v1','two','patrol-log','yard-log']);
+ const rankId=()=>min.filter(n=>n<=state.owned.length).length-1;
+ const read=()=>state.unread.length;
+ const save=()=>write(dataKey,state);
+ let table=[],filter=0,ready=false;
+ function refresh(){
+  table=badgeEvidence();
+  const before=state.owned.length;
+  table.forEach((badge,i)=>{
+   if(state.owned.includes(i))badge[2]=true;
+   else if(badge[2]){state.owned.push(i);state.unread.push(i)}
+  });
+  if(state.owned.length>before){
+   save();
+   if(ready&&!sheet.open&&screen!=='live'&&screen!=='patrolRun'){
+    const n=state.owned.length-before;
+    const reward=art.find(a=>before<a[2]&&a[2]<=state.owned.length);
+    notify('获得徽章 · '+(n===1?table[state.owned.at(-1)][0]:n+' 枚')+(reward?'　解锁封面「'+reward[1]+'」':''));
+   }
+  }
+  $('files').classList.toggle('unread',read()>0);
+  ready=true;
+  return table;
+ }
+ function markRead(){
+  if(!read())return;
+  state.unread=[];save();$('files').classList.remove('unread');
+ }
+ function title(){
+  if(screen!=='home')return;
+  const artId=art[state.cover]&&art[state.cover][2]<=state.owned.length?state.cover:0;
+  const [img,,,focus]=art[artId];
+  stage.style.setProperty('--cover','url('+img+'.webp)');
+  stage.style.setProperty('--focus',focus+'%');
+  const label=stage.querySelector('.poster>.tag');
+  if(label){
+   label.innerHTML='K731　/　23:47　·　雾港线'+
+    (state.owned.includes(state.wear)?'<button class="pinned" data-do="medalInfo:'+state.wear+'">✦ '+table[state.wear][0]+'</button>':'');
+  }
+  const info=stage.querySelector('.facts span');
+  if(info&&state.owned.length)info.textContent='徽章 '+state.owned.length+' / '+table.length;
+ }
+ function summary(){
+  const n=state.owned.length,now=rankId();
+  return '<div class="rankHeader"><div class="tag">K731　/　通行证</div><div class="bar"><h2>'+rank[now]+'</h2><strong>'+n+' / '+table.length+' 枚</strong></div>'+
+   '<div class="stampTrack" aria-hidden="true">'+table.map(b=>'<i class="'+(b[2]?'stamped':'')+'"></i>').join('')+'</div>'+
+   '<small>'+(now===rank.length-1?'全部徽章已收集':('再得 '+(min[now+1]-n)+' 枚晋升「'+rank[now+1]+'」'))+
+   (state.owned.includes(state.wear)?'　·　佩戴中　'+table[state.wear][0]:'')+'</small></div>';
+ }
+ function panel(){
+  refresh();
+  const n=state.owned.length;
+  $('badges').innerHTML=summary()+
+    '<div class="actions">'+btn('medals','值班徽章'+(read()?' · '+read()+' 枚新获得':'')+' →','on')+btn('covers','更换车站封面')+'</div>'+
+    '<div class="secretLine"><div><div class="tag">CAM 00　/　隐藏线路</div><h2>零号车厢</h2><p>'+(n<3?'获得任意 3 枚值班徽章即可进入。':'穿过积水，避开巡逻，找齐月、雨、灯。')+'</p></div>'+
+    btn('zero',n<3?n+' / 3':zero&&!zero.finished?'继续':'进入','hot',n<3)+'</div>';
+ }
+ function room(choice=0,scroll=true){
+  refresh();filter=choice;
+  const order=table.map((_,i)=>i).filter(i=>!choice||(choice===1?!table[i][2]:table[i][2]));
+  order.sort((a,b)=>Number(state.unread.includes(b))-Number(state.unread.includes(a)));
+  const tiles=order.map(i=>{
+   const [name,desc,got]=table[i],tag=state.wear===i?'佩戴中':state.unread.includes(i)?'新获得':got?'已获得':'未获得';
+   return btn('medalInfo:'+i,'<span><em>'+pad(i+1)+'</em>'+place[route[i]]+'<small>'+tag+'</small></span>'+
+    '<b>'+name+'</b><small>'+desc+'</small>',got?'earned':'');
+  });
+  page('medals','值班徽章','<div class="bar"><h2>值班徽章</h2>'+btn('archive','返回档案')+'</div>'+summary()+
+   '<div class="tabs medalTabs">'+['全部','未获得','已获得'].map((label,i)=>btn('filterMedals:'+i,label,i===choice?'on':'')).join('')+btn('covers','更换封面')+'</div>'+
+   (tiles.length?'<div class="honors">'+tiles.join('')+'</div>':'<div class="guide">'+(choice===1?'所有徽章已收齐。':'在任意模式完成徽章条件，就能在这里佩戴。')+'</div>')+
+   '<div class="actions">'+btn('archive','返回档案')+btn('home','返回车站')+'</div>',scroll);
+  markRead();
+ }
+ function detail(i){
+  const [name,desc,got]=table[i];
+  const buttons=[['关闭']];
+  if(got){
+   buttons.push([state.wear===i?'摘下徽章':'佩戴徽章',()=>{
+    state.wear=state.wear===i?-1:i;save();
+    if(screen==='home')title();else room(filter,false);
+   },'on']);
+  }
+  if(route[i]!=='zero'||state.owned.length>=3)buttons.push(['前往'+place[route[i]],()=>{
+    if(route[i]==='classic')location.href='classic.html';
+    else actions[route[i]]();
+  },'hot']);
+  popup(pad(i+1)+'　'+name,'<div class="tag">'+place[route[i]]+'　/　'+(got?'已获得':'未获得')+'</div><p>'+desc+'</p>'+
+   (got?'<p>可将这枚徽章佩戴在车站首页。</p>':route[i]==='zero'&&state.owned.length<3?'<p>先获得 3 枚徽章，解锁零号车厢。</p>':''),buttons);
+ }
+ function chooseCover(){
+  refresh();
+  const tiles=art.map(([img,name,min],i)=>{
+   const locked=min>state.owned.length;
+   const tag=locked?'需 '+min+' 枚':i===state.cover?'当前封面':'可用';
+   return btn('coverPreview:'+i,'<img src="'+img+'.webp" alt=""><span>'+name+'<small>'+tag+'</small></span>',locked?'sealed':i===state.cover?'on':'');
+  });
+  page('covers','车站封面','<div class="bar"><h2>车站封面</h2>'+btn('archive','返回档案')+'</div>'+
+   '<p>已获得 '+state.owned.length+' 枚徽章。点击画面可预览，应用后在当前浏览器生效。</p>'+
+   '<div class="coverWall">'+tiles.join('')+'</div><div class="actions">'+btn('medals','收集徽章')+btn('home','返回车站')+'</div>');
+ }
+ function preview(i){
+  const [img,name,min]=art[i],need=min-state.owned.length;
+  const buttons=[['返回']];
+  if(need<=0)buttons.push(['设为封面',()=>{state.cover=i;save();home()},'hot']);
+  else buttons.push(['查看徽章',()=>room(1)]);
+  popup(name,'<img class="full" src="'+img+'.webp" alt="'+name+'">'+(need>0?'<p>还需 '+need+' 枚徽章。</p>':''),buttons);
+ }
+ Object.assign(actions,{medals:()=>room(),medalInfo:detail,covers:chooseCover,coverPreview:preview,filterMedals:i=>room(i,false)});
+ refresh();title();
+ window.addEventListener('station-home',()=>{refresh();title()});
+ window.addEventListener('record-save',e=>{if(records.has(e.detail))refresh()});
+ window.addEventListener('pageshow',e=>{if(e.persisted){refresh();title()}});
+ if(location.hash==='#medals')room();
+ if(location.hash==='#covers')chooseCover();
+ return {panel,refresh};
+})();
+function badgePanel(){Career.panel()}
+function badges(){return Career.refresh()}

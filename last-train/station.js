@@ -15,7 +15,7 @@ function shuffled(array,rng=Math.random){
 }
 const root='night-express-';
 function load(k,def=null){try{return JSON.parse(localStorage.getItem(root+k))??def}catch{return def}}
-function write(k,v){try{localStorage.setItem(root+k,JSON.stringify(v))}catch{notify('无法保存，离开页面后进度会丢失')}}
+function write(k,v){try{localStorage.setItem(root+k,JSON.stringify(v));window.dispatchEvent(new CustomEvent('record-save',{detail:k}))}catch{notify('无法保存，离开页面后进度会丢失')}}
 let progress=load('records',{found:[],best:0,runs:0});
 let reel=load('tapes'),hintTimer;
 function notify(t){
@@ -73,6 +73,7 @@ function home(){
     </div>
     <div class="facts"><button data-do="archive">档案与隐藏关　→</button><span>异常 ${progress.found.length} / 15</span></div>
   </section>`);
+  window.dispatchEvent(new Event('station-home'));
 }
 function archive(){
   let html='<div class="bar"><h2>异常档案</h2><button data-do="home">返回车站</button></div><p>在异常监控中截获对应的座位与时间，即可解密。已收集 <strong>'+progress.found.length+' / 15</strong></p>';

@@ -1,0 +1,38 @@
+#files{position:relative}
+#files.unread:after{content:'';position:absolute;width:9px;height:9px;background:#ff7257;box-shadow:0 0 0 3px #0e1314;border-radius:100%;right:-3px;top:-3px}
+.pinned{min-height:0;line-height:1.6;padding:2px 8px;font-size:12px;font-weight:500;color:var(--gold);background:#241d14d4;border:1px solid #c29050;margin-left:12px;vertical-align:middle}
+.rankHeader{background:linear-gradient(90deg,#0c191be8 22%,#0611163b),url(lantern.webp) center 38%/cover;border:1px solid #526661;padding:18px 22px;text-shadow:0 1px 5px #000}
+.rankHeader .bar{gap:12px;margin:5px 0 12px}.rankHeader strong{color:#ffdda3;white-space:nowrap}
+.rankHeader small{color:#e9efdf}
+.stampTrack{display:flex;gap:3px;margin:12px 0}
+.stampTrack i{height:10px;flex:1;background:#0c1b18db;border:1px solid #647973}
+.stampTrack .stamped{background:#ffcb7d;border-color:#e29b50}
+.honors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.honors button{align-items:stretch;flex-direction:column;gap:7px;text-align:left;padding:14px 16px;min-height:132px;font-weight:400;border-radius:3px;position:relative}
+.honors button>span,.coverWall span{display:flex;align-items:center;gap:7px}
+.honors button>span{font-size:12px;color:var(--soft);padding-bottom:7px;border-bottom:1px dashed var(--line)}
+.honors em{font:13px monospace;letter-spacing:1px}
+.honors b{font:bold 22px var(--title)}
+.honors button>small{flex:1;font-size:13px}
+.honors span small,.coverWall span small{margin-left:auto;font-size:12px}
+.honors .earned{background:linear-gradient(115deg,#31271c,#191713);border-color:#947044}
+.honors .earned:hover{border-color:#efb35f}
+.honors .earned :is(b,span small){color:var(--gold)}.honors .earned span{border-color:#6e5437}
+.honors .earned>small{color:#ded5bf}
+.coverWall{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.coverWall button{display:block;overflow:hidden;padding:0}
+.coverWall img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.coverWall span{padding:12px}
+.coverWall .sealed img{opacity:.65;filter:saturate(.55)}
+@media(max-width:960px){.honors{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:750px){
+ .honors,.coverWall{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .rankHeader{padding:14px}.stampTrack{gap:2px}
+ .honors button{padding:9px;gap:6px;min-height:118px}
+ .honors button>span{gap:4px}.honors button>span,.honors span small,.honors em{font-size:11px}
+ .honors b{font-size:18px}.honors button>small{font-size:12px}
+ .coverWall span{font-size:14px;padding:8px;gap:4px}
+ .coverWall span small{font-size:11px}
+ .medalTabs button{font-size:13px;padding:5px;flex:1 0 auto}
+}
+@media(max-width:370px){.honors em{display:none}.coverWall span{font-size:12px}.pinned{font-size:11px;padding:1px 5px;margin-left:5px}}

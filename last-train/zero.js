@@ -1,38 +1,6 @@
 'use strict';
 let zero=load('zero');
 const directions=['上','右','下','左','等待'],signs=['月','雨','灯'];
-function badges(){
- let classic=0;
- try{classic=Number(localStorage.getItem('last-train-v1-best'))}catch{}
- const guard=load('vigil-best',[0,0,0]);
- return [
-  ['初见','首次取证成功',progress.found.length>=1],
-  ['放映员','收录 5 份异常',progress.found.length>=5],
-  ['全知之眼','收齐 15 份异常',progress.found.length===15],
-  ['最后一帧','完成九段录像',progress.runs>0],
-  ['辨谎','经典值班答对一节并完成结算',classic>=1],
-  ['到站平安','经典值班三节全对',classic===3],
-  ['路线员','封锁线结算达 500 分',stats.best>=500],
-  ['潮声','封锁线抵达海岸',stats.win>0],
-  ['日历','每日挑战结算取得分数',Object.values(stats.daily).some(x=>x>0)],
-  ['寻人','调查故事完成一次结局',storyEnds.length>0],
-  ['家书','找到故事的隐藏结局',storyEnds.includes(3)],
-  ['逆时针','收齐调查故事四种结局',storyEnds.length===4],
-  ['快门','守夜结算达 500 分',Math.max(...guard)>=500],
-  ['不眠','深夜或无尽结算达 2000 分',Math.max(guard[1],guard[2])>=2000],
-  ['同行者','完成一局谁没车票',load('party-finished',false)],
-  ['摆渡人','通过零号车厢',load('zero-win',false)]
- ];
-}
-function badgePanel(){
- const list=badges(),n=list.filter(x=>x[2]).length;
- $('badges').innerHTML='<div class="bar"><h3>值班徽章　'+n+' / '+list.length+'</h3>'+railButton('medals','查看条件')+'</div>'+
- '<div class="medals">'+list.map(([name,,got])=>'<span class="'+(got?'earned':'')+'">'+name+'</span>').join('')+'</div>'+
- '<div class="secretLine"><div><div class="tag">CAM 00　/　隐藏线路</div><h2>零号车厢</h2><p>'+(n<3?'获得任意 3 枚值班徽章即可进入。':'穿过积水，避开巡逻，找齐月、雨、灯。')+'</p></div>'+railButton('zero',n<3?n+' / 3':zero&&!zero.finished?'继续':'进入','hot',n<3)+'</div>';
-}
-function medals(){
- popup('值班徽章',badges().map(([name,rule,got])=>'<div class="row"><span class="'+(got?'gold':'dim')+'">'+(got?'✓ ':'')+name+'</span><small style="margin-left:auto">'+rule+'</small></div>').join(''));
-}
 function newFloor(level,record=[],b=Zero.board(level)){
  zero={level,b,record,history:[{pos:b.start,turn:0,got:0}],hints:0,undo:3,finished:false};
  zeroView(true);
@@ -98,7 +66,7 @@ function floorNext(){
 function restartZero(change){
  popup(change?'换一张新地图？':'重试本层？','<p>重置这一层的步数、提示记录和撤回次数。</p>',[['取消'],['确定',()=>newFloor(zero.level,zero.record,change?undefined:zero.b),'hot']]);
 }
-Object.assign(actions,{medals,zero:zeroStart,moveZero,undoZero,hintZero,floorNext,retryZero:()=>restartZero(false),mapZero:()=>restartZero(true)});
+Object.assign(actions,{zero:zeroStart,moveZero,undoZero,hintZero,floorNext,retryZero:()=>restartZero(false),mapZero:()=>restartZero(true)});
 document.addEventListener('keydown',e=>{
  if(screen!=='zero'||sheet.open||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
  const d=['ArrowUp','ArrowRight','ArrowDown','ArrowLeft',' '].indexOf(e.key);

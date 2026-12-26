@@ -265,6 +265,8 @@ const Workshop=(()=>{
   if(hash==='#patrol')actions.patrol();
   else if(hash==='#expert')actions.casebook();
   else if(hash==='#files')actions.archive();
+  else if(hash==='#medals')actions.medals();
+  else if(hash==='#covers')actions.covers();
   else if(hash==='')home();
   else enter();
  });
