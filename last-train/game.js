@@ -1,27 +1,6 @@
 "use strict";
 const $ = id=>document.getElementById(id);
 const icon = id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
-const cast=[
-  [
-    ['林野','快递员','包裹上写着我的地址，寄件人也是我。'],
-    ['陈雨','图书管理员','我把伞落在站台了。上车以后，它又回到了我手里。'],
-    ['周建国','保安','今晚查了五张票，闸机只响了四声。'],
-    ['何秀兰','退休教师','我那口子走了十年，刚才却打电话叫我下车。'],
-    ['许文斌','会计','我加完班出来，整栋楼就剩我这一层亮着灯。']
-  ],[
-    ['韩师傅','锅炉工','这壶水刚烧开，上车就结了冰。'],
-    ['罗音','录音师','耳机没插线。你听，有人在里面念座号。'],
-    ['林朔','乐手','琴盒里空了，可怎么越来越沉？'],
-    ['沈青','护士','医院给我排了两趟夜班，时间一模一样。'],
-    ['杜海','隧道工','这条隧道是我挖的，尽头根本没有车站。']
-  ],[
-    ['姜禾','花店店员','有人订了五束花，卡片上是同一个名字。'],
-    ['冯远','工程师','箱子里是当年的图纸。你看，这趟车只有两节。'],
-    ['净慈','行脚僧','数到第一百零八颗，又多出了一颗。'],
-    ['赵飞','校队队员','我在车站拍了一下球，回声还没停。'],
-    ['陆曼','戏曲演员','我唱了半辈子的戏，今晚台下全坐着我自己。']
-  ]
-];
 const $sheet=$('sheet');
 let state, timer, sound, master, rumble;
 const key='last-train-v1';
@@ -158,8 +137,9 @@ function modal(title,html,controls,locked=false){
   $sheet.scrollTop=0;
   $sheet.querySelector('.actions button').focus({preventScroll:true});
 }
+function station(){location.href='index.html'}
 function rules(){
-  modal('夜班列车员守则','<p>午夜前，检查三节车厢。第 01 节有 1 名伪人，其余两节各有 2 名。时间仅作氛围显示。</p><p><strong>人类说真话，伪人说假话。</strong>只有「」内的证词参与推理。身份相同指同为人类或同为伪人。</p><p>例如，01 号说「02 号是伪人。」如果 01 是人类，02 就是伪人。如果 01 是伪人，02 就是人类。</p><p>点击乘客询问，点「标记」选出伪人。打开笔录可核对证词，<strong>全程仅能测温一次</strong>。隔离后不得更改。</p><p>快捷键　1–5 询问　M 标记　N 笔录　Esc 返回</p>',[['重新值班',restart],['明白了',null,true]]);
+  modal('夜班列车员守则','<p>午夜前，检查三节车厢。第 01 节有 1 名伪人，其余两节各有 2 名。时间仅作氛围显示。</p><p><strong>人类说真话，伪人说假话。</strong>只有「」内的证词参与推理。身份相同指同为人类或同为伪人。</p><p>例如，01 号说「02 号是伪人。」如果 01 是人类，02 就是伪人。如果 01 是伪人，02 就是人类。</p><p>点击乘客询问，点「标记」选出伪人。打开笔录可核对证词，<strong>全程仅能测温一次</strong>。隔离后不得更改。</p><p>快捷键　1–5 询问　M 标记　N 笔录　Esc 返回</p>',[['车站',station],['重新值班',restart],['明白了',null,true]]);
 }
 function restart(){
   modal('重新值班？','<p>本次记录将清空，所有身份和证词将重新生成。</p>',[['返回'],['重新开始',reset,true]]);
@@ -206,7 +186,7 @@ function result(){
   const {answer,clues}=current(),ok=answer===state.marked;
   effect(ok?250:90,.9,ok?50:25);
   let html='<div class="portraits">'+seats.filter(i=>answer & (1<<i)).map(i=>
-    '<div style="background-image:url('+(state.level+1)+'.webp);background-position:'+i*25+'% 35%"><b>'+number(i)+' '+person(i)[0]+'</b></div>'
+    '<div style="background-image:url(a'+(state.level+1)+'.webp);background-position:'+i*25+'% '+([0,10,11,13].includes(state.level*5+i)?75:32)+'%"><b>'+number(i)+' '+person(i)[0]+'</b></div>'
   ).join('')+'</div><p>真正的伪人　<strong>'+names(answer)+'</strong></p><p>你的隔离名单　'+names(state.marked)+'</p>';
   const errors=conflicts(clues,state.marked);
   if(!ok){
@@ -231,7 +211,7 @@ function ending(){
   let best=score;
   try{best=Math.max(score,Number(localStorage.getItem(key+'-best'))||0);localStorage.setItem(key+'-best',best)}catch{}
   const [title,story]=endings[score];
-  modal(title,'<img class="finalArt" alt="终点站" src="'+(score===3?'dawn':'night')+'.webp"><div class="tag">结局 '+number(score)+' / 04　·　正确 '+score+' / 3　·　最佳 '+best+' / 3</div><p>'+story+'</p>'+state.history.map((h,i)=>'<div class="endrow"><span>车厢 '+number(i)+'</span>'+(h.marked===state.rounds[i].answer?'<b class="good">安全</b>':'<b class="bad">失守</b>')+'</div>').join(''),[['再值一班',reset,true]],true);
+  modal(title,'<img class="finalArt" alt="终点站" src="'+(score===3?'dawn':'night')+'.webp"><div class="tag">结局 '+number(score)+' / 04　·　正确 '+score+' / 3　·　最佳 '+best+' / 3</div><p>'+story+'</p>'+state.history.map((h,i)=>'<div class="endrow"><span>车厢 '+number(i)+'</span>'+(h.marked===state.rounds[i].answer?'<b class="good">安全</b>':'<b class="bad">失守</b>')+'</div>').join(''),[['返回车站',station],['再值一班',reset,true]],true);
 }
 state=restore();
 for(const id of ['seats','mobile'])for(const i of seats){
