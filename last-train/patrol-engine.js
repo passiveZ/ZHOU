@@ -82,8 +82,8 @@ const Patrol=(()=>{
   }
   return out;
  }
- function scene(level,seed){
-  const map=halls[level],count=3+level,quota=level===2?2:1;
+ function scene(level,seed,plan=null){
+  const map=plan?.map||halls[level],count=3+level,quota=plan?.quota??(level===2?2:1);
   let s=seed+level*731;
   function draw(n){
    s=(Math.imul(1664525,s)+1013904223)>>>0;
@@ -103,7 +103,7 @@ const Patrol=(()=>{
   });
   const memo={...locate(map,'?'),index:count,id:5};
   return {level,map,targets,memo,quota,count,odd,objects:[...targets,memo],
-   start:{...locate(map,'@'),a:-Math.PI/2},spawn:locate(map,'X')};
+   start:{...locate(map,'@'),a:((plan?.face||0)-1)*Math.PI/2},spawn:locate(map,'X')};
  }
  function safe(map,x,y,film){
   const r=.19;
@@ -147,7 +147,7 @@ const Patrol=(()=>{
   const start=idx(p),goal=idx(t),queue=[start],prev=new Map([[start,null]]);
   for(let i=0;i<queue.length;i++){
    const key=queue[i],x=key%w,y=Math.floor(key/w);
-   if(hunt?key===goal:Math.abs(x-Math.floor(t.x))+Math.abs(y-Math.floor(t.y))===1){
+   if(hunt?key===goal:(t.id===5||map[y][x]!=='+')&&Math.abs(x-Math.floor(t.x))+Math.abs(y-Math.floor(t.y))===1){
     const points=[];
     for(let k=key;k!==null;k=prev.get(k))points.push(pos(k%w,Math.floor(k/w)));
     return points.reverse();

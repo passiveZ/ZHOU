@@ -108,9 +108,94 @@ const StationView=(()=>{
   faces.push(book.canvas,pursuer||faces[3]);
   surfaces();
  }
- function ready(){
+ // Named stations can replace all seven wall treatments without changing collisions.
+ function playhouse(img,k){
+  const g=make(384,512);
+  const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+  const border=(x,y,w,h,a,c)=>{g.strokeStyle=c;g.lineWidth=a;g.strokeRect(x,y,w,h)};
+  const oval=(x,y,rx,ry,c,angle=0)=>{
+   g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,angle,0,Math.PI*2);g.fill();
+  };
+  const antique='#b88f49',ivory='#f7dfaf',dark='#241514';
+  rect(0,0,384,512,'#361b15');
+  if(k<2||k===4){
+   if(img)g.drawImage(img,0,0,384,512);
+  }else{
+   rect(0,20,384,324,'#532a27');
+   for(let i=-1;i<7;i++)for(let j=1;j<12;j++){
+    g.save();g.translate(i*64+(j%2)*32,j*32);
+    for(let n=-2;n<=2;n++)oval(n*5,0,1.9,13,'#775139',n*.35);
+    g.restore();
+   }
+   for(let i=0;i<3;i++){
+    rect(i*128,328,127,184,'#43251e');
+    border(i*128+8,342,112,145,6,'#211514');
+    border(i*128+16,350,96,129,3,'#82543a');
+    border(i*128+21,355,86,119,2,'#211413');
+   }
+   rect(0,323,384,16,'#392318');rect(0,322,384,4,antique);
+  }
+  if(k===1||k===4){
+   const y=k===1?128:202;
+   rect(16,y,352,104,dark);border(19,y+3,346,98,4,antique);
+   border(27,y+11,330,82,2,antique);
+   label(g,192,y+51,k===1?'旧 戏 院':'切换底片通行',k===1?39:34,ivory);
+   label(g,192,y+80,k===1?'O L D   T H E A T R E':'F I L M    O N L Y',16,antique);
+   if(k===4){
+    for(let j=0;j<2;j++){
+     oval(160+j*64,350,17,24,'#ad7b39');oval(160+j*64,350,10,17,dark);
+    }
+    rect(189,16,6,478,'#231316c0');
+   }
+  }
+  if(k===2||k===3){
+   rect(82,54,235,289,'#1b0b0acd');rect(76,49,232,286,'#bb9e6d');border(84,57,216,270,3,'#562b1f');
+   rect(92,66,200,247,'#86271c');
+   for(let i=0;i<26;i++){
+    g.save();g.translate(192,186);g.rotate(i/26*Math.PI*2);rect(-2,21,4,72,'#b0522d');g.restore();
+   }
+   const c=k===3?'#222124':'#f2d19b',alt=k===3?'#ebb871':'#382221';
+   oval(192,182,57,72,c);
+   for(const d of [-1,1]){
+    oval(192+d*23,173,21,9,alt,-d*.39);
+    oval(192+d*30,190,5,17,alt,d*.5);
+    oval(192+d*23,174,4,4,'#ee4932');
+   }
+   oval(192,221,17,k===3?16:4,alt);
+   label(g,192,101,k===3?'幕 后':'夜 戏',29,ivory);
+   label(g,192,287,k===3?'请 勿 回 头':'午 夜 专 场',22,ivory);
+  }
+  if(k===6){
+   oval(192,210,55,74,dark);oval(192,210,45,64,antique);
+   rect(185,102,14,218,'#6a4e2a');
+   light(g,192,175,180,'#ff9921d9');
+   rect(165,114,54,107,'#ffbd74');
+   rect(176,116,32,94,'#fff6bb');
+   for(const y of [105,218])rect(158,y,68,14,antique);
+   for(const x of [163,217])rect(x,108,4,117,'#864c2a');
+   oval(192,245,9,17,antique);
+   light(g,192,170,105,'#ffe08b99');
+  }
+  for(let i=0;i<4800;i++){
+   const x=Math.random()*384,y=Math.random()*512;
+   rect(x,y,.5+Math.random()*2,.9+Math.random()*2,i%2?'#1c0a0633':'#f5bb8521');
+  }
+  for(let x of [0,376])rect(x,0,8,512,'#28150f');
+  const shade=g.createLinearGradient(0,0,0,512);
+  shade.addColorStop(0,'#170606db');shade.addColorStop(.31,'#10000000');
+  shade.addColorStop(.7,'#10000000');shade.addColorStop(1,'#10060bc4');
+  rect(0,0,384,512,shade);
+  for(const y of [14,32,480])rect(0,y,384,4,antique);
+  return g.canvas;
+ }
+ let stageSet,red;
+ function loadSet(){
+  if(!red)red=asset('curtain').then(img=>{stageSet=Array.from({length:7},(_,i)=>playhouse(img,i))});
+  return red;
+ }
+ function ready(plan){
   if(!source)source=Promise.all(['tiles','commuters','inspector'].map(asset)).then(artwork);
-  return source;
+  return plan?.name===10?Promise.all([source,loadSet()]):source;
  }
  function makeView(canvas){
   const ctx=canvas.getContext('2d',{alpha:false});
@@ -125,7 +210,7 @@ const StationView=(()=>{
    falloff=ctx.createRadialGradient(W/2,H*.47,H*.085,W/2,H*.47,Math.hypot(W,H)*.53);
    falloff.addColorStop(0,'#00000000');falloff.addColorStop(.6,'#00101235');falloff.addColorStop(1,'#000304e8');
   }
-  function horizontals(p,dx,dy,horizon,film){
+  function horizontals(p,dx,dy,horizon,film,stage){
    const buffer=bg.data;
    let i=0;
    for(let y=0;y<H;y++){
@@ -134,7 +219,7 @@ const StationView=(()=>{
     const ds=d/F*128,sx=-dy*ds,sy=dx*ds;
     let u=(p.x-.5+d*dx)*128-sx*W/2,v=(p.y-.5+d*dy)*128-sy*W/2;
     const dim=1/(1+d*d*.075);
-    const r=film?1.05:.67,g=film?.48:.87,b=film?.39:.85;
+    const r=film?1.05:stage?.98:.67,g=film?.48:stage?.67:.87,b=film?.39:stage?.48:.85;
     for(let x=0;x<W;x++,u+=sx,v+=sy){
      const tex=layer[(u&511)|((v&511)<<9)];
      const l=tex===251?Math.max(78,310*dim):tex*dim;
@@ -149,8 +234,9 @@ const StationView=(()=>{
    const {p,film,hunt,ghost,shots}=g;
    const horizon=H*(.465+(reduce?0:Math.sin(stride*8)*.009));
    const dx=Math.cos(p.a),dy=Math.sin(p.a);
-   horizontals(p,dx,dy,horizon,film);
-   ctx.fillStyle=film?'#1e080b':'#071519';ctx.imageSmoothingEnabled=false;
+   const stage=g.plan?.name===10;
+   horizontals(p,dx,dy,horizon,film,stage);
+   ctx.fillStyle=film?'#1e080b':stage?'#1d0b12':'#071519';ctx.imageSmoothingEnabled=false;
    for(let x=0;x<W;x++){
     const t=(x-W*.5)/F;
     const hit=P.cast(b.map,p,dx-dy*t,dy+dx*t,film);
@@ -159,7 +245,8 @@ const StationView=(()=>{
     const size=F/d,top=horizon-.775*size,height=1.44*size;
     const offset=Math.min(383,Math.max(0,Math.floor(u*384)));
     const k=(hit.x*31+hit.y*53+(side?0:5)+7*b.level)%17;
-    const tex=material[hit.v==='+'?4:[0,0,1,0,5,6,0,0,3,0,2,5,0,0,6,0,0][k]];
+    const index=hit.v==='+'?4:[0,0,1,0,5,6,0,0,3,0,2,5,0,0,6,0,0][k];
+    const tex=stage?stageSet[index]:material[index];
     ctx.drawImage(tex,offset,0,1,512,x,top,1,height);
     ctx.globalAlpha=Math.min(.964,.18+(side?.14:0)+.7*d*d/(d*d+16)+t*t*.32+(film?.08:0));
     ctx.fillRect(x,Math.floor(top),1,Math.ceil(height)+1);

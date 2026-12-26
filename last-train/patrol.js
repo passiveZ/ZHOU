@@ -11,17 +11,19 @@ const NightPatrol=(()=>{
  const mode=()=>g.hunt?'追猎':'慢巡';
  const total=()=>g.shots.filter(x=>x===3).length;
  const units=n=>'Ⅰ Ⅱ Ⅲ'.split(' ')[n];
- const store=()=>write(key,g);
+ const store=()=>write(g.plan?'yard-run':key,g);
+ const floorLabel=()=>g.plan?Yard.names[g.plan.name]:P.names[g.level];
  const archive=()=>write('patrol-log',profile);
  const running=()=>screen==='patrolRun';
  function hub(){
+  if(g?.plan){leave();g=load(key)}
   const resumable=g&&g.state==='walking';
   page('patrol','地下夜巡','<div class="bar"><h2>地下夜巡</h2>'+btn('home','返回车站')+'</div>'+
    '<section class="patrolIntro"><div class="tag">雾港线　/　失踪的夜巡员</div><h2>同一个人，两张底片。</h2><p>零点之后，地下站厅里多出几位本应上了车的乘客。前任夜巡员消失前，留下一台能拍出另一个世界的相机。</p></section>'+
    (g?'<div class="actions">'+btn('patrolResume',(resumable?'继续巡查 · ':'查看结果 · ')+P.names[g.level]+' · '+mode(),'hot')+'</div>':'')+
    '<div class="choices patrolChoices">'+btn('patrolStart:0','<b>慢巡</b><small>三座站厅，自由探索。没有追兵，不限时，地图可带路。</small><span>通关 '+profile.wins[0]+' 次</span>')+
    btn('patrolStart:1','<b>追猎</b><small>底片里，提灯人会追上来。每站三格信号，被抓或误判扣一格。</small><span>通关 '+profile.wins[1]+' 次</span>')+'</div>'+
-   '<div class="actions">'+btn('patrolLore','遗失手记　'+profile.pages.length+' / 3')+btn('patrolTips','相机说明')+btn('patrolComfort',comfort?'减少晃动　开':'减少晃动　关')+'</div>');
+   '<div class="actions">'+btn('yard','图纸室 · 自建地图与好友挑战','on')+'</div><div class="actions">'+btn('patrolLore','遗失手记　'+profile.pages.length+' / 3')+btn('patrolTips','相机说明')+btn('patrolComfort',comfort?'减少晃动　开':'减少晃动　关')+'</div>');
  }
  function intro(hunt){
   const warn=g&&g.state==='walking'?'开启新巡查会替换上次的站内进度。已找到的手记和通关记录会保留。':'';
@@ -31,9 +33,9 @@ const NightPatrol=(()=>{
    (hunt?'<p class="bad">底片中红灯靠近时，切回现实避开追踪。查看地图和照片时暂停。每次切回现实，提灯人都会回到原位。</p>':'')+
    (warn?'<p class="gold">'+warn+'</p>':''),[['返回'],['进入地下票厅',()=>start(0,!!hunt,random(99999999)+1,[]),'hot']]);
  }
- function start(level,hunt,seed,completed){
-  b=P.scene(level,seed);
-  g={level,hunt,seed,completed,state:'walking',p:{...b.start},ghost:{...b.spawn},film:false,shots:Array(b.count).fill(0),
+ function start(level,hunt,seed,completed,plan=null){
+  b=P.scene(level,seed,plan);
+  g={level,hunt,seed,completed,plan,state:'walking',p:{...b.start},ghost:{...b.spawn},film:false,shots:Array(b.count).fill(0),
       chosen:[],memo:false,hp:3,mistakes:0,helped:false,elapsed:0,grace:0};
   openDoc=0;store();resume();
  }
@@ -59,16 +61,16 @@ const NightPatrol=(()=>{
  }
  function menu(){
   clear();store();
-  popup('已暂停','<div class="tag">'+mode()+'　/　'+P.names[g.level]+'</div><p>本站应标记 '+b.quota+' 名伪人。正常票孔规则为「'+P.rules[g.level]+'」。</p>'+
-    '<p>可在地图选择目标自动寻路。位置、照片和标记已在本机记录。</p>',[['保存离开',hub],['相机说明',tips],['继续巡查',null,'hot']]);
+  popup('已暂停','<div class="tag">'+mode()+'　/　'+floorLabel()+'</div><p>本站应标记 '+b.quota+' 名伪人。正常票孔规则为「'+P.rules[g.level]+'」。</p>'+
+    '<p>可在地图选择目标自动寻路。位置、照片和标记已在本机记录。</p>',[['保存离开',g.plan?Workshop.hub:hub],['相机说明',tips],['继续巡查',null,'hot']]);
  }
  function resume(){
   if(!g)return hub();
-  b=P.scene(g.level,g.seed);
+  b=P.scene(g.level,g.seed,g.plan);
   if(g.state!=='walking')return result();
   leave();hitTime=0;last=0;lastPaint=0;warning=0;
   page('patrolRun','地下夜巡',`<div class="patrolRoot">
-   <div class="patrolStrip"><b>${units(g.level)}　${P.names[g.level]}</b><span id="pCount"></span><span id="pLife"></span>${btn('patrolPause','暂停')}</div>
+   <div class="patrolStrip"><b>${g.plan?'自建':units(g.level)}　${floorLabel()}</b><span id="pCount"></span><span id="pLife"></span>${btn('patrolPause','暂停')}</div>
    <div class="patrolRow">
     <div id="scene"><canvas id="fps" aria-label="第一人称车站，拖动转身，点画面拍摄"></canvas>
       <div class="vignette"></div><span id="pMode"></span>
@@ -92,13 +94,14 @@ const NightPatrol=(()=>{
   const canvas=$('fps');
   paint=null;changed=true;drawHud();
   $('pTarget').textContent='相机启动中…';
-  StationView.ready().then(()=>{
+  StationView.ready(g.plan).then(()=>{
    if(!running()||canvas!==$('fps'))return;
    paint=StationView.makeView(canvas);raf=requestAnimationFrame(tick);
   });
  }
  function clockText(n){return Math.floor(n/60)+' 分 '+pad(Math.floor(n%60))+' 秒'}
  function result(){
+  if(g.plan)return Workshop.finish(g,b);
   const failed=g.state==='failed',done=g.level===2&&!failed;
   const notes=g.completed.filter(r=>r.memo).length;
   const end=failed?'信号消失':!done?'站厅放行':notes===3?'第四张底片':'交班';
@@ -107,7 +110,7 @@ const NightPatrol=(()=>{
    const odd=b.odd.includes(t.index),mark=g.chosen.includes(t.index);
    return '<div class="row"><b>'+title(t)+'</b><span class="'+(odd?'bad':'good')+'">'+(odd?'伪人':'乘客')+'</span><small style="margin-left:auto">'+(mark?'已标记':'未标记')+'</small></div>';
   }).join('');
-  page('patrolEnd','夜巡记录','<div class="tag">'+mode()+'　/　'+P.names[g.level]+'</div><h2>'+end+'</h2><div class="guessSheet"><section>'+
+  page('patrolEnd','夜巡记录','<div class="tag">'+mode()+'　/　'+floorLabel()+'</div><h2>'+end+'</h2><div class="guessSheet"><section>'+
    '<div class="guide">'+(failed?'信号归零。你在同一座站厅外醒来，先前通过的关卡仍然保留。':done?finalText:'喇叭里念出了被标记的号码。下一段走廊的灯亮了。')+'</div>'+
    '<p>本站用时 '+clockText(g.elapsed)+'　·　失误 '+g.mistakes+' 次　·　'+(g.memo?'取回手记':'未取回手记')+'</p>'+
    (done?'<p>本次巡查共用时 '+clockText(g.completed.reduce((s,r)=>s+r.time,0))+'，找回手记 '+notes+' / 3。</p>':'')+
@@ -119,7 +122,8 @@ const NightPatrol=(()=>{
   g.completed=g.completed.slice(0,g.level);
   g.completed.push({time:g.elapsed,memo:g.memo,miss:g.mistakes,help:g.helped});
   g.state='passed';
-  if(g.level===2){
+  if(g.plan)Workshop.record(g);
+  else if(g.level===2){
    profile.wins[Number(g.hunt)]++;
    if(g.completed.every(r=>!r.miss&&!r.help&&r.memo))profile.perfect++;
    archive();
@@ -158,8 +162,9 @@ const NightPatrol=(()=>{
   clear();
   if(t.id===5){
    g.memo=true;
-   if(!profile.pages.includes(g.level)){profile.pages.push(g.level);archive()}
+   if(!g.plan&&!profile.pages.includes(g.level)){profile.pages.push(g.level);archive()}
    changed=true;store();
+   if(g.plan)return popup('图纸室 · 出站暗号','<div class="guide">'+Workshop.phrase(g.plan)+'</div><p>这是本图的隐藏暗号，结算时会再次显示。</p>');
    const [name,note]=P.stories[g.level];
    tone(280,800,.3);
    return popup(name,'<div class="guide">'+note+'</div><p>已保存在「遗失手记」。</p>',[['收好']]);
@@ -455,4 +460,14 @@ const NightPatrol=(()=>{
   patrolComfort(){comfort=!comfort;write('patrol-comfort',comfort);hub();notify(comfort?'慢巡带路改为直接到达，关闭视角晃动':'恢复行走过渡')}
  });
  if(location.hash==='#patrol')hub();
+ return {
+  custom(plan){
+   if(!Yard.check(plan).ok)return;
+   start(plan.level,plan.hunt,plan.seed,[],plan);
+  },
+  revisit(save){
+   if(!save?.plan||!Yard.check(save.plan).ok)return;
+   g=save;openDoc=0;resume();
+  }
+ };
 })();
