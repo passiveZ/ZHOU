@@ -17,42 +17,12 @@ const root='night-express-';
 function load(k,def=null){try{return JSON.parse(localStorage.getItem(root+k))??def}catch{return def}}
 function write(k,v){try{localStorage.setItem(root+k,JSON.stringify(v))}catch{notify('无法保存，离开页面后进度会丢失')}}
 let progress=load('records',{found:[],best:0,runs:0});
-let reel=load('tapes'),audio,hum,hintTimer;
+let reel=load('tapes'),hintTimer;
 function notify(t){
   clearTimeout(hintTimer);$('hint').textContent=t;
   hintTimer=setTimeout(()=>$('hint').textContent='',2600);
 }
-function tone(from=260,to=65,length=.12){
-  if(!audio||audio.state!=='running')return;
-  const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
-  o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(to,t+length);
-  g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.0001,t+length);
-  o.connect(g).connect(audio.destination);o.start();o.stop(t+length);
-}
-$('audio').onclick=async()=>{
-  try{
-    if(!audio){
-      audio=new AudioContext();
-      const buffer=audio.createBuffer(1,4*audio.sampleRate,audio.sampleRate);
-      const noise=buffer.getChannelData(0);
-      for(let i=0;i<noise.length;i++){
-        const t=i/audio.sampleRate;
-        noise[i]=(Math.random()*2-1)*(.11+.22*Math.exp(-27*(t%.5))+.17*Math.exp(-30*((t+.38)%.5)));
-      }
-      hum=audio.createBufferSource();hum.buffer=buffer;hum.loop=true;
-      const filter=audio.createBiquadFilter();filter.frequency.value=490;
-      hum.connect(filter).connect(audio.destination);hum.start();
-    }
-    const on=$('audio').getAttribute('aria-pressed')!=='true';
-    if(on)await audio.resume();else await audio.suspend();
-    $('audio').setAttribute('aria-pressed',on);$('audio').textContent=on?'音效 开':'音效 关';tone();
-  }catch{notify('此浏览器不支持音效')}
-};
-document.addEventListener('visibilitychange',()=>{
-  if(audio && $('audio').getAttribute('aria-pressed')==='true'){
-    if(document.hidden)audio.suspend();else audio.resume();
-  }
-});
+const tone=Soundscape.cue;
 function popup(title,body,buttons=[['关闭']],lock=false){
   if(sheet.open)sheet.close();
   sheet.innerHTML='<h2>'+title+'</h2>'+body+'<div class="actions"></div>';
@@ -75,7 +45,7 @@ function pair(car,i,odd=true,caption='异常'){
 let screen='home';
 function page(id,title,html,scroll=true){
   if(screen==='live'&&id!=='live')window.dispatchEvent(new Event('leave-live'));
-  screen=id;$('line').textContent=title;
+  screen=id;Soundscape.place(id);$('line').textContent=title;
   stage.className=id==='home'?'lobby':'panel';
   stage.innerHTML=html;
   if(scroll)window.scrollTo(0,0);
@@ -108,7 +78,7 @@ function archive(){
       return frame(car,i,got,got?cast[car][i][0]:'未解密','file:'+n,got?'':'locked');
     }).join('')+'</div>';
   }
-  page('archive','卷宗室',html.concat('<div class="actions"><button data-do="offline">离线游玩说明</button></div>').replace('</div><p>','</div><div id="badges"></div><p>'));
+  page('archive','卷宗室',html.concat('<div class="actions"><button data-do="soundSettings">声音设置</button><button data-do="offline">离线游玩说明</button></div>').replace('</div><p>','</div><div id="badges"></div><p>'));
   badgePanel();
 }
 function file(n){
@@ -224,3 +194,5 @@ document.addEventListener('keydown',e=>{
 });
 home();
 actions.offline=()=>popup('离线游玩','<div class="guide">'+$('offlineInfo').textContent+'</div><p>网页会在浏览器允许时缓存本游戏。资源就绪后，可以收藏这个链接，或在浏览器菜单中选择“添加到主屏幕”。</p><p>存档属于本设备当前浏览器。清除站点数据可能同时移除进度和已缓存的资源。</p>');
+
+actions.soundSettings=Soundscape.settings;

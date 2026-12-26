@@ -77,6 +77,7 @@ function roomView(scroll=true){
  <div class="guide">${objective()}</div>
  <div class="objects">${r.spots.map(([id,name],i)=>railButton('spot:'+i,(has(id)?'✓ ':'')+name)).join('')}</div>
  <div class="actions">${railButton('home','保存并退出')}${railButton('newCase','重新调查')}</div>`,scroll);
+ Soundscape.place(story.room===0?"cabin":"story");
 }
 function room(i){story.room=i;roomView()}
 function book(){

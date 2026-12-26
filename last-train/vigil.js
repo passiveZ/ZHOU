@@ -134,7 +134,7 @@ const Vigil=(()=>{
      if(r.visit<=0){
        const width=r.mode===0?34:r.mode===1?24:19;
        r.door={age:0,left:7,width,x:16+random(68-width),speed:[.59,.82,1.02][r.mode]};
-       r.visit=(r.mode===0?24:18)+random(7);tone(88,30,.65);paint();
+       r.visit=(r.mode===0?24:18)+random(7);Soundscape.knock();paint();
      }
    }
    if(run&&screen==='live'){refresh();watchID=requestAnimationFrame(tick)}

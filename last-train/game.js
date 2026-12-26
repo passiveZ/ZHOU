@@ -2,7 +2,7 @@
 const $ = id=>document.getElementById(id);
 const icon = id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
 const $sheet=$('sheet');
-let state, timer, sound, master, rumble;
+let state,timer;
 const key='last-train-v1';
 function newShift(){
   return {level:0,rounds:[0,1,2].map(puzzle),seen:0,marked:0,selected:-1,scan:null,history:[],phase:'play'};
@@ -25,39 +25,8 @@ function toast(msg){
   clearTimeout(timer);$('toast').textContent=msg;
   timer=setTimeout(()=>$('toast').textContent='',2500);
 }
-function effect(hz=340,duration=.07,end=70){
-  if(!master || !sound) return;
-  const o=sound.createOscillator(),g=sound.createGain(),t=sound.currentTime;
-  o.frequency.setValueAtTime(hz,t);o.frequency.exponentialRampToValueAtTime(end,t+duration);
-  g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.0001,t+duration);
-  o.connect(g).connect(master);o.start();o.stop(t+duration);
-}
-$('audio').onclick=()=>{
-  try{
-    if(!master){
-      sound=new AudioContext();
-      master=sound.createGain();master.connect(sound.destination);
-      const buffer=sound.createBuffer(1,sound.sampleRate*4,sound.sampleRate);
-      const data=buffer.getChannelData(0);
-      for(let i=0;i<data.length;i++){
-        const t=i/sound.sampleRate;
-        data[i]=(Math.random()*2-1)*(.3+.7*Math.exp(-25*(t%.5))+.45*Math.exp(-30*((t+.35)%.5)));
-      }
-      rumble=sound.createBufferSource();rumble.buffer=buffer;rumble.loop=true;
-      const filter=sound.createBiquadFilter();filter.frequency.value=550;
-      rumble.connect(filter).connect(master);rumble.start();
-    }
-    sound.resume();
-    const on=$('audio').getAttribute('aria-pressed')!=='true';
-    $('audio').setAttribute('aria-pressed',on);
-    $('audio').innerHTML=icon(on?'sound':'silent');
-    master.gain.value=on?.45:0;effect();
-  }catch{toast('此浏览器不支持音效')}
-};
-document.addEventListener('visibilitychange',()=>{
-  if(!sound)return;
-  if(document.hidden)sound.suspend();else sound.resume();
-});
+Soundscape.place('moving');
+const effect=(hz=340,duration=.07,end=70)=>Soundscape.cue(hz,end,duration);
 function viewSeat(i,instant=false){
   const v=$('viewport');
   v.scrollTo({left:v.scrollWidth*((i+.5)/5)-v.clientWidth/2,behavior:instant||matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
