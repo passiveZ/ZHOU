@@ -8,12 +8,15 @@
 <link rel="icon" href="train.svg">
 <link rel="stylesheet" href="station.css">
 <link rel="preload" href="night.webp" as="image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon192.png">
 </head>
 <body>
 <header><button id="home"><img src="train.svg" alt="">末班车</button><span id="line">夜间调度室</span>
 <nav><button id="audio" aria-pressed="false">音效 关</button><button id="files">档案</button></nav></header>
 <main id="stage"></main>
 <dialog id="sheet"></dialog>
+<span id="offlineInfo" hidden></span>
 <aside id="hint" role="status"></aside>
 <script src="cast.js"></script>
 <script src="logic.js"></script>
@@ -23,4 +26,7 @@
 <script src="story.js"></script>
 <script src="vigil.js"></script>
 <script src="party.js"></script>
+<script src="zero-engine.js"></script>
+<script src="zero.js"></script>
+<script src="offline.js"></script>
 </body></html>

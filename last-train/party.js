@@ -107,7 +107,7 @@ const Party=(()=>{
    g.winner=correct?'伪人':'乘客';g.reason='伪人猜了「'+g.words[i]+'」，'+(correct?'成功反败为胜。':'没能猜出真正的暗号。');verdict();
  }
  function verdict(){
-   g.state='done';
+   g.state='done';write('party-finished',true);
    page('partyEnd','谁没车票','<div class="tag">车票主题 · '+g.topic+'</div><h2>'+g.winner+'获胜</h2><img class="panorama" src="'+(g.winner==='乘客'?'dawn':'night')+'.webp"><div class="guide">车票暗号　<strong>'+g.word+'</strong><br>伪人　'+player(g.spy)+'<br>'+g.reason+'</div>'+
    ids(g.n).map(i=>'<div class="row">'+player(i)+'<span>'+g.count[i]+' 票</span></div>').join('')+'<div class="actions">'+railButton('home','返回车站')+railButton('party','更改设置')+railButton('deal','原班人马再来','hot')+'</div>');
  }

@@ -96,7 +96,7 @@ function home(){
       <button data-do="party"><i>06</i><span><b>谁没车票</b><small>3–8 人同机 · 秘密投票</small></span></button>
 
     </div>
-    <div class="facts"><button data-do="archive">异常档案 ${progress.found.length} / 15　→</button><span>监控最高　${progress.best}</span></div>
+    <div class="facts"><button data-do="archive">档案与隐藏关　→</button><span>异常 ${progress.found.length} / 15</span></div>
   </section>`);
 }
 function archive(){
@@ -107,7 +107,8 @@ function archive(){
       return frame(car,i,got,got?cast[car][i][0]:'未解密','file:'+n,got?'':'locked');
     }).join('')+'</div>';
   }
-  page('archive','卷宗室',html);
+  page('archive','卷宗室',html.concat('<div class="actions"><button data-do="offline">离线游玩说明</button></div>').replace('</div><p>','</div><div id="badges"></div><p>'));
+  badgePanel();
 }
 function file(n){
   const c=Math.floor(n/5),i=n%5,got=progress.found.includes(n);
@@ -221,3 +222,4 @@ document.addEventListener('keydown',e=>{
   if(/^[1-5]$/.test(e.key))zoom(+e.key-1);
 });
 home();
+actions.offline=()=>popup('离线游玩','<div class="guide">'+$('offlineInfo').textContent+'</div><p>网页会在浏览器允许时缓存本游戏。资源就绪后，可以收藏这个链接，或在浏览器菜单中选择“添加到主屏幕”。</p><p>存档属于本设备当前浏览器。清除站点数据可能同时移除进度和已缓存的资源。</p>');

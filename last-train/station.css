@@ -219,3 +219,27 @@ summary{cursor:pointer;color:var(--mint)}
  .lobby{padding-top:30svh}.poster{width:100%}
 }
 @media(max-width:370px){.menu i{display:none}.menu small{font-size:11px}}
+.medals{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:16px 0}
+.medals span{padding:9px 0;text-align:center;font-size:14px;color:#94a39f;background:#131d1c;border:1px dashed #34423f}
+.medals .earned{background:#312a21;border:1px solid #af8653;color:var(--gold)}
+.secretLine{background:linear-gradient(90deg,#071415fa,#08101155),url(zero.webp) center/cover;padding:28px;display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;gap:12px}
+.secretLine p{color:#ddd;margin:6px 0}
+.secretLine button{flex:none}
+.mazeWrap{display:flex;gap:26px;align-items:center}
+.mazeWrap section{flex:1}
+.maze{display:grid;grid-template-columns:repeat(var(--side),1fr);width:min(58vw,70svh,600px);gap:4px;background:#070e0e;border:6px solid #172b2c}
+.cell{min-width:0;min-height:0;padding:0;border-radius:1px;aspect-ratio:1;position:relative;background:linear-gradient(160deg,#183134,#0e2325);border-color:#263b39;font-size:clamp(16px,3vw,26px)}
+.cell:disabled{opacity:1}
+.cell.nearby{border-color:#90baa6}
+.cell.nearby:empty:before{content:"";width:8px;height:8px;border-radius:50%;background:#95c4b1}
+.cell.wall{background:#242929;color:#5d6663}
+.cell.token{background:#64441f;color:#ffdf98;border-color:var(--gold)}
+.cell.exit{color:var(--mint);border:2px dashed var(--mint)}
+.cell.enemy{background:#892a22;color:white}
+.cell.threat{background:#361d1c;color:#ff7e6b}
+.cell.self{background:var(--mint);color:#112321}
+.cell.self.threat{background:var(--gold);color:#84221b}
+@media(max-width:780px){
+.medals{grid-template-columns:repeat(4,1fr)}.medals span{font-size:12px}
+.secretLine{padding:14px}.mazeWrap{display:block}.maze{width:min(94vw,52svh);margin:auto}
+}
