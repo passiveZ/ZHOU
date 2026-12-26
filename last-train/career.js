@@ -1,15 +1,16 @@
 'use strict';
-function badgeEvidence(){
- let classic=0;
- try{classic=Number(localStorage.getItem('last-train-v1-best'))}catch{}
- const guard=load('vigil-best',[0,0,0]);
- const gate=load('gate-stats',{wins:0,best:0});
- const mask=load('mirror-ends',[]);
- const ranks=Object.values(load('cases-v1',{ranks:{}}).ranks);
- const team=load('two');
- const patrol=load('patrol-log',{pages:[],wins:[0,0],perfect:0});
- const lab=load('yard-log',{count:0,perfect:0});
-
+function badgeEvidence(book){
+ let best=0;
+ try{best=Number(localStorage.getItem('last-train-v1-best'))}catch{}
+ const p=book||Passbook.collect((k,empty)=>k==='classic'?best:load(k,empty));
+ const {classic,vigil:guard,sixth:storyEnds,mirror:mask}=p;
+ const progress={found:p.found,runs:p.watch[1]};
+ const stats={best:p.route[0],win:p.route[1]};
+ const gate={best:p.gate[0],wins:p.gate[1]};
+ const ranks=p.cases.filter(v=>v>0);
+ const joined=p.badges.includes(24)||load('two')?.stage===5;
+ const patrol={pages:p.notes,wins:p.night.slice(0,2),perfect:p.night[2]};
+ const lab={count:p.yard[0],perfect:p.yard[1]};
  return [
   ['初见','首次取证成功',progress.found.length>=1],
   ['放映员','收录 5 份异常',progress.found.length>=5],
@@ -19,14 +20,14 @@ function badgeEvidence(){
   ['到站平安','经典值班三节全对',classic===3],
   ['路线员','封锁线结算达 500 分',stats.best>=500],
   ['潮声','封锁线抵达海岸',stats.win>0],
-  ['日历','每日挑战结算取得分数',Object.values(stats.daily).some(x=>x>0)],
+  ['日历','每日挑战结算取得分数',p.daily.some(([,x])=>x>0)],
   ['寻人','调查故事完成一次结局',storyEnds.length>0],
   ['家书','找到故事的隐藏结局',storyEnds.includes(3)],
   ['逆时针','收齐调查故事四种结局',storyEnds.length===4],
   ['快门','守夜结算达 500 分',Math.max(...guard)>=500],
   ['不眠','深夜或无尽结算达 2000 分',Math.max(guard[1],guard[2])>=2000],
-  ['同行者','完成一局谁没车票',load('party-finished',false)],
-  ['摆渡人','通过零号车厢',load('zero-win',false)],
+  ['同行者','完成一局谁没车票',p.group],
+  ['摆渡人','通过零号车厢',p.zero],
   ['检票员','三夜检票坚持到最后一位乘客离站',gate.wins>0],
   ['分毫不差','连续 20 人检票全部正确',gate.best>=2950],
   ['借来的脸','在镜中来客经历一种结局',mask.length>0],
@@ -35,7 +36,7 @@ function badgeEvidence(){
   ['见习侦探','破解十二宗疑案的任意一案',ranks.length>0],
   ['卷宗归档','完成十二宗疑案的全部案件',ranks.length===12],
   ['星夜','十二宗疑案收齐 36 颗星',ranks.reduce((x,y)=>x+y,0)===36],
-  ['接线员','在隔窗密语完成五关核验',team?.stage===5],
+  ['接线员','在隔窗密语完成五关核验',joined],
   ['留声','夜巡时找回第一篇手记',patrol.pages.length>0],
   ['夜巡员','在主线夜巡完成三站',patrol.wins.some(n=>n>0)],
   ['逐影','在追猎模式下通过主线夜巡',patrol.wins[1]>0],
@@ -113,7 +114,7 @@ const Career=(()=>{
   refresh();
   const n=state.owned.length;
   $('badges').innerHTML=summary()+
-    '<div class="actions">'+btn('medals','值班徽章'+(read()?' · '+read()+' 枚新获得':'')+' →','on')+btn('covers','更换车站封面')+'</div>'+
+    '<div class="actions">'+btn('medals','值班徽章'+(read()?' · '+read()+' 枚新获得':'')+' →','on')+btn('covers','更换车站封面')+btn('passbook','成绩迁移')+'</div>'+
     '<div class="secretLine"><div><div class="tag">CAM 00　/　隐藏线路</div><h2>零号车厢</h2><p>'+(n<3?'获得任意 3 枚值班徽章即可进入。':'穿过积水，避开巡逻，找齐月、雨、灯。')+'</p></div>'+
     btn('zero',n<3?n+' / 3':zero&&!zero.finished?'继续':'进入','hot',n<3)+'</div>';
  }

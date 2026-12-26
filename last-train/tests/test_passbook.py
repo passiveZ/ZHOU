@@ -1,0 +1,97 @@
+"""Round-trip downloaded achievement files between independent browser profiles."""
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from pathlib import Path
+from threading import Thread
+from playwright.sync_api import sync_playwright, expect
+import json, os, shutil
+
+
+def test_passbook():
+    os.chdir(Path(__file__).resolve().parents[2])
+    with ThreadingHTTPServer(('127.0.0.1',0),SimpleHTTPRequestHandler) as web, sync_playwright() as p:
+        Thread(target=web.serve_forever,daemon=True).start()
+        url=os.getenv('GAME_URL',f'http://127.0.0.1:{web.server_port}/last-train/')
+        browser=p.chromium.launch(executable_path=shutil.which('chromium'))
+        a=browser.new_page(viewport={'width':390,'height':844},accept_downloads=True)
+        b=browser.new_page(viewport={'width':1280,'height':780},accept_downloads=True)
+        errors=[]
+        for page in (a,b):
+            page.on('pageerror',lambda e:errors.append(str(e)))
+            page.set_default_timeout(8000)
+            page.goto(url+'#pass')
+        def prepare(page,values):
+            page.evaluate("""values=>{
+              for(const [k,v] of Object.entries(values))localStorage.setItem('night-express-'+k,JSON.stringify(v))
+            }""",values)
+            page.reload()
+        def local(page):
+            return page.evaluate('()=>({...localStorage})')
+        def shot(page,name):
+            assert page.evaluate('document.body.scrollWidth<=innerWidth')
+            if os.getenv('SHOTS'):
+                page.screenshot(path=os.getenv('SHOTS')+name+'.png',full_page=True)
+        def export(page):
+            with page.expect_download() as report:
+                page.click('[data-do="saveRecord"]')
+            return report.value.path()
+        prepare(a,{'records':{'found':[0,3,4,5],'best':1120,'runs':2},
+                   'sixth-ends':[1,3],'patrol-log':{'pages':[0,2],'perfect':0,'wins':[1,1]},
+                   'cases-v1':{'ranks':{'1':3,'2':2},'games':{}},
+                   'line-stats':{'win':2,'best':571,'daily':{'20260221':481}},
+                   'gate-stats':{'best':1200,'wins':0},
+                   'vigil-best':[460,1000,0]})
+        a.evaluate("localStorage.setItem('last-train-v1-best','2')")
+        a.reload()
+        shot(a,'pass')
+        file=export(a)
+        data=json.loads(file.read_text())
+        assert data['classic']==2 and data['notes']==[0,2]
+        assert 'games' not in data and 'trip' not in data
+        prepare(b,{'records':{'found':[2,5],'best':300,'runs':0},
+                   'sixth-ends':[2],'cases-v1':{'ranks':{'2':3},'games':{}},
+                   'line-stats':{'win':1,'best':970,'daily':{'20260222':371}},
+                   'vigil-best':[1540,170,3000]})
+        b.evaluate("""()=>{
+          localStorage.setItem('unrelated-game','KEEP');
+          localStorage.setItem('night-express-yard-drafts',JSON.stringify({2:Yard.theatre}));
+        }""")
+        b.click('#home')
+        b.click('[data-do="patrol"]')
+        b.click('[data-do="patrolStart:0"]')
+        b.locator('dialog .hot').click()
+        b.click('[data-do="patrolPause"]')
+        b.locator('dialog').get_by_text('保存离开').click()
+        b.click('#files')
+        b.click('[data-do="passbook"]')
+        before=local(b)
+        b.fill('#recordText',json.dumps({**data,'classic':12}))
+        b.click('[data-do="reviewRecord"]')
+        expect(b.locator('#transferStatus')).to_contain_text('格式不符')
+        assert local(b)==before
+        b.locator('#recordFile').set_input_files(file)
+        expect(b.locator('dialog')).to_contain_text('合并预览')
+        shot(b,'merge')
+        b.locator('#sheet').get_by_text('取消',exact=True).click()
+        assert local(b)==before
+        b.click('[data-do="reviewRecord"]')
+        b.locator('dialog .hot').click()
+        expect(b.locator('#badges')).to_be_visible()
+        merged=local(b)
+        for key in ['unrelated-game','night-express-patrol-v1','night-express-yard-drafts']:
+            assert merged[key]==before[key]
+        b.click('[data-do="passbook"]')
+        result=json.loads(export(b).read_text())
+        assert result['classic']==2 and result['found']==[2,5,0,3,4] and 1 in result['badges']
+        assert result['vigil']==[1540,1000,3000]
+        assert result['route']==[970,2] and result['daily']==[[20260221,481],[20260222,371]]
+        assert result['cases'][1:3]==[3,3]
+        b.fill('#recordText',file.read_text())
+        b.click('[data-do="reviewRecord"]')
+        expect(b.locator('#transferStatus')).to_contain_text('无需合并')
+        assert not errors,errors
+        browser.close()
+        web.shutdown()
+        print('Download and merge, repeat, cancel, damaged file, in-progress patrol and unrelated data OK')
+
+if __name__=='__main__':
+    test_passbook()

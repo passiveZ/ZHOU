@@ -36,3 +36,13 @@
  .medalTabs button{font-size:13px;padding:5px;flex:1 0 auto}
 }
 @media(max-width:370px){.honors em{display:none}.coverWall span{font-size:12px}.pinned{font-size:11px;padding:1px 5px;margin-left:5px}}
+.passport{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.passport section{border:1px solid var(--line);padding:20px;background:#101919;min-width:0}
+.passportGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;margin-top:18px}
+.passportGrid div{font-size:14px;color:var(--soft);border-bottom:1px dashed var(--line);padding:6px 0}
+.passportGrid b{float:right;color:var(--mint);font:600 17px monospace}
+#recordText,.filePicker{font:15px/1.6 system-ui;background:#0a1111;color:#dee8df;padding:10px;display:block;width:100%;border:1px solid var(--line);border-radius:4px;overflow-wrap:anywhere;resize:vertical}
+.filePicker{background:#223833;color:var(--mint);font-weight:600;margin:12px 0}
+.filePicker input{max-width:100%;display:block;margin-top:6px}
+#transferStatus{color:var(--gold);font-size:14px}
+@media(max-width:840px){.passport{grid-template-columns:1fr}.passport section{padding:14px}.passportGrid div{font-size:13px}}
