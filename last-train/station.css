@@ -263,3 +263,37 @@ summary{cursor:pointer;color:var(--mint)}
  .menu i{font-size:13px}
 }
 @media(max-width:860px){.menu button:first-child{grid-column:span 2}.lobby{padding-top:24svh}}
+.menu button:first-child{grid-column:auto}
+.menu button:first-child:after{display:none}
+.gateIntro{background-image:linear-gradient(90deg,#041012fa,#06141542),url(4.webp)}
+.windowGate{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:7px;align-self:start;max-width:50svh;width:100%;margin:auto}
+.compare .frame{display:flex;justify-content:flex-start;align-items:center;aspect-ratio:1/2.18}
+.compare img{flex:none}
+.windowGate .tabs{margin-top:0;gap:6px}
+.windowGate .tabs button{padding:7px;font-size:14px}
+.dataGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:12px}
+.dataGrid span{display:grid;font:14px/1.5 system-ui}
+.dataGrid b{font-size:18px}
+.docTitle{padding-bottom:5px;border-bottom:1px dashed #504433;margin-bottom:9px}
+.ticketStub{background:#b2d1cc}
+.miniRef{margin-top:14px;color:var(--mint)}
+.ultraviolet{text-align:center;padding:20px;background:repeating-linear-gradient(54deg,#19143e,#241952 4px);color:#e4dcff}
+.ultraviolet b{display:block;border:2px solid #d7bcff;border-radius:50%;width:90px;margin:14px auto;font:bold 46px/86px var(--title);text-shadow:0 0 16px #b982ff;transform:rotate(-12deg)}
+.quote{background:#182423;padding:30px 22px;line-height:2}
+.quote h3{margin:18px 0}
+.gatePanel{min-height:335px}
+@media(max-width:760px){
+.windowGate{display:block}.compare{width:min(80vw,37svh);max-width:265px;margin:0 auto 12px}
+.gatePanel{min-height:168px;font-size:14px}.gatePanel .paper{padding:10px;font-size:14px}
+.docTitle{font-size:12px;margin-bottom:2px;padding-bottom:2px}
+.dataGrid{display:flex;justify-content:space-between;gap:5px;margin-top:5px}
+.dataGrid b{font-size:15px}.dataGrid span{font-size:12px}
+.windowGate .tabs button{font-size:12px;padding:5px 7px;min-height:38px}
+.windowGate .tabs{margin-bottom:8px;gap:4px}
+.windowGate .actions{margin:9px 0}
+.ultraviolet{padding:7px}.ultraviolet b{font-size:25px;line-height:42px;width:46px;margin:4px auto}
+.windowGate .quote{padding:13px}
+}
+@media(max-width:860px){.lobby{padding-top:24svh}.menu small{line-height:1.4}}
+.gatePanel div>span{display:inline-block}

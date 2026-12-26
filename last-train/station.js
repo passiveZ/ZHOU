@@ -58,6 +58,7 @@ function home(){
     <h1>末班车<span class="stamp">查无此人</span></h1>
     <p>上车的有十五个人。下车的，未必都是人。</p>
     <div class="menu">
+      <button data-do="checkpoint"><i>00</i><span><b>检票口</b><small>逐人盘查 · 三夜二十人</small></span></button>
       <button data-do="watch"><i>01</i><span><b>异常监控</b><small>${reel?.phase==='report'?'查看复盘 · '+reel.points+' 分':reel?'继续第 '+(reel.index+1)+' 段录像':'回看录像，截获变形瞬间'}</small></span></button>
       <a href="classic.html"><i>02</i><span><b>经典值班</b><small>${old&&old.phase!=='end'?'继续第 '+(old.level+1)+' 节车厢':'审问乘客，识破谎言'}</small></span></a>
       <button data-do="journey"><i>03</i><span><b>封锁线</b><small>七站生存 · 分岔路线与每日挑战</small></span></button>
