@@ -177,3 +177,26 @@ summary{cursor:pointer;color:var(--mint)}
 .poster h1{font-size:64px}.poster p{margin-bottom:14px}
 }
 .evidence{background-size:270% auto;aspect-ratio:2.15;background-repeat:no-repeat;margin-bottom:12px;border:1px solid var(--line)}
+.guard{background-image:linear-gradient(90deg,#070c0def,#070c0d8c 50%,transparent),url(door.webp)}
+.guard p{color:#f5f0e5}
+.entryDoor{background:url(door.webp) center/cover;aspect-ratio:16/9;max-height:48svh;margin:auto}
+.bolt{height:38px;background:#3c2420;position:relative;margin:16px 4px;border-radius:3px}
+#green{height:100%;position:absolute;background:#378a74;border:2px solid var(--mint)}
+#pin{height:125%;top:-12%;width:5px;position:absolute;transform:translateX(-50%);background:#fff;box-shadow:0 0 6px #fff}
+.liveFacts{display:flex;justify-content:space-around;color:var(--soft);font-size:14px}
+#liveTools .tabs{margin:10px 0}
+#liveTools .tabs button{min-height:50px}
+#message{min-height:56px}
+@media(max-width:500px){#liveTools .tabs button{font-size:12px;padding:4px 7px}.guard{padding:22px 14px}.guard p{font-size:13px}#health,#livePoints{font-size:14px}}
+@media(max-height:520px) and (orientation:landscape){
+ #stage:has(#screenBox){display:grid;grid-template-columns:1.5fr 1fr;gap:10px;padding:6px}
+ #stage:has(#screenBox) .bar{grid-column:1/-1;margin:0}
+ #screenBox{grid-row:2/6}#message{margin:0;padding:5px}
+ #liveTools .tabs button{min-height:38px;padding:4px;font-size:12px}
+}
+.facts button{font:inherit;color:var(--mint);background:none;border:0;min-height:36px;padding:0}
+.facts{margin-top:8px}
+#baseline img{width:100%;display:block;margin:5px 0 14px;filter:grayscale(.35) brightness(.82)}
+@media(min-width:680px),(max-height:680px){#baseline{display:none}}
+@media(max-width:860px){.lobby{padding-top:23svh;padding-bottom:12px}}
+@media(max-height:820px) and (min-width:861px){.lobby{padding-block:18px}.menu{gap:8px}}

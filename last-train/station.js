@@ -74,6 +74,7 @@ function pair(car,i,odd=true,caption='异常'){
 }
 let screen='home';
 function page(id,title,html,scroll=true){
+  if(screen==='live'&&id!=='live')window.dispatchEvent(new Event('leave-live'));
   screen=id;$('line').textContent=title;
   stage.className=id==='home'?'lobby':'panel';
   stage.innerHTML=html;
@@ -91,9 +92,10 @@ function home(){
       <a href="classic.html"><i>02</i><span><b>经典值班</b><small>${old&&old.phase!=='end'?'继续第 '+(old.level+1)+' 节车厢':'审问乘客，识破谎言'}</small></span></a>
       <button data-do="journey"><i>03</i><span><b>封锁线</b><small>七站生存 · 分岔路线与每日挑战</small></span></button>
       <button data-do="story"><i>04</i><span><b>第六张票</b><small>密室调查 · 三个她，只有一人能上车</small></span></button>
-      <button data-do="archive"><i>05</i><span><b>异常档案</b><small>已收录 ${progress.found.length} / 15 种异常</small></span></button>
+      <button data-do="vigil"><i>05</i><span><b>守夜</b><small>实时抓拍 · 门外有人</small></span></button>
+
     </div>
-    <div class="facts"><span>录像通关　${progress.runs}</span><span>最高分　${progress.best}</span></div>
+    <div class="facts"><button data-do="archive">异常档案 ${progress.found.length} / 15　→</button><span>监控最高　${progress.best}</span></div>
   </section>`);
 }
 function archive(){
