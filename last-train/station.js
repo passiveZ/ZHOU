@@ -90,7 +90,8 @@ function home(){
       <button data-do="watch"><i>01</i><span><b>异常监控</b><small>${reel?.phase==='report'?'查看复盘 · '+reel.points+' 分':reel?'继续第 '+(reel.index+1)+' 段录像':'回看录像，截获变形瞬间'}</small></span></button>
       <a href="classic.html"><i>02</i><span><b>经典值班</b><small>${old&&old.phase!=='end'?'继续第 '+(old.level+1)+' 节车厢':'审问乘客，识破谎言'}</small></span></a>
       <button data-do="journey"><i>03</i><span><b>封锁线</b><small>七站生存 · 分岔路线与每日挑战</small></span></button>
-      <button data-do="archive"><i>04</i><span><b>异常档案</b><small>已收录 ${progress.found.length} / 15 种异常</small></span></button>
+      <button data-do="story"><i>04</i><span><b>第六张票</b><small>密室调查 · 三个她，只有一人能上车</small></span></button>
+      <button data-do="archive"><i>05</i><span><b>异常档案</b><small>已收录 ${progress.found.length} / 15 种异常</small></span></button>
     </div>
     <div class="facts"><span>录像通关　${progress.runs}</span><span>最高分　${progress.best}</span></div>
   </section>`);
