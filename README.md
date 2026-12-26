@@ -1,5 +1,11 @@
 # ZHOU
 
+## [末班车 · 查无此人](https://passivez.github.io/ZHOU/last-train/)
+
+雨夜末班车上的单人伪人推理游戏。询问 15 位乘客，从互相矛盾的证词里找出伪人。支持手机、电脑和自动存档。
+
+[在线游玩](https://passivez.github.io/ZHOU/last-train/) · [操作与源码](last-train/)
+
 ## 极限对决 · Clash Arena
 
 33 名原创角色的同屏与局域网双人格斗游戏。使用 HTML Canvas 与原生 JavaScript，支持离线运行。
