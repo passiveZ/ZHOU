@@ -180,6 +180,7 @@ function ending(){
   let best=score;
   try{best=Math.max(score,Number(localStorage.getItem(key+'-best'))||0);localStorage.setItem(key+'-best',best)}catch{}
   const [title,story]=endings[score];
+  Soundscape.announce(score===3?4:5,true);
   modal(title,'<img class="finalArt" alt="终点站" src="'+(score===3?'dawn':'night')+'.webp"><div class="tag">结局 '+number(score)+' / 04　·　正确 '+score+' / 3　·　最佳 '+best+' / 3</div><p>'+story+'</p>'+state.history.map((h,i)=>'<div class="endrow"><span>车厢 '+number(i)+'</span>'+(h.marked===state.rounds[i].answer?'<b class="good">安全</b>':'<b class="bad">失守</b>')+'</div>').join(''),[['返回车站',station],['再值一班',reset,true]],true);
 }
 state=restore();

@@ -87,6 +87,7 @@ function endLine(){
  '<img class="panorama" src="'+(win?'dawn':'night')+'.webp"><p>'+(win?'海面升起一轮红日。车体奖励 '+trip.hp*50+' 分，电量奖励 '+trip.energy*20+' 分。':'信号消失前，最后一条广播要求乘客原路返回。')+'</p><div class="tag">线路号 '+trip.seed+'</div>'+
  trip.history.map(({type,ok},i)=>'<div class="row">'+R.stops[i]+' · '+R.types[type]+'<span class="'+(ok?'good':'bad')+'">'+(ok?'通过':'失守')+'</span></div>').join('')+
  '<div class="actions">'+railButton('home','返回车站')+railButton('shareLine','分享战报')+railButton('journey','选择线路','hot')+'</div>');
+ Soundscape.announce(win?4:5,true);
 }
 function shareLine(){
  const text='《末班车》封锁线 #'+trip.seed+'　'+trip.points+' 分　'+trip.history.map(v=>v.ok?'🟩':'🟥').join('')+'\nhttps://passivez.github.io/ZHOU/last-train/?line='+trip.seed;

@@ -133,6 +133,7 @@ const Checkpoint=(()=>{
    page('checkEnd','检票口','<div class="tag">通行记录　/　'+save.i+' 人</div><h2>'+(ok?'最后一班车开走了':'闸机停用')+'</h2><img class="panorama" src="'+(ok?'dawn':'night')+'.webp"><div class="guide">'+save.score+' 分　·　最高 '+record.best+' 分　·　通关 '+record.wins+' 次<br>正确 '+save.log.filter(r=>r.ok).length+' 人，复核 '+(3-save.aids)+' 次。</div>'+
     save.log.map((r,i)=>r.ok?'':'<details><summary>'+passengers[save.deck[i].id][0]+' · '+reasons[save.deck[i].fault]+'</summary><p>'+details(save.deck[i])+'</p></details>').join('')+
     '<div class="actions">'+btn('home','返回车站')+btn('gateFresh','再值三夜','hot')+'</div>');
+   Soundscape.announce(ok?4:5,true);
  }
  Object.assign(actions,{checkpoint,gateFresh:start,gateDeny,gatePass,gateZoom,gateNext,
   beginInspection(){save.phase='play';inspect(true)},

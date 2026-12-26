@@ -119,3 +119,6 @@ h1{font-size:16px;margin:1px 0}.tools{min-width:258px}
 @media(max-height:510px) and (orientation:landscape){
 footer{min-height:105px}
 }
+.caption{position:fixed;z-index:40;bottom:8px;left:50%;transform:translateX(-50%);max-width:94vw;width:max-content;padding:5px 12px;background:#061210ea;border-left:2px solid var(--mint);font-size:14px;pointer-events:none;color:#fff}
+.caption:empty{display:none}
+@media(max-width:520px){.caption{font-size:12px}}

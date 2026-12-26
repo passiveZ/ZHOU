@@ -297,3 +297,19 @@ summary{cursor:pointer;color:var(--mint)}
 }
 @media(max-width:860px){.lobby{padding-top:24svh}.menu small{line-height:1.4}}
 .gatePanel div>span{display:inline-block}
+.menu button:first-child{grid-column:span 2}
+.reflection{background-image:linear-gradient(90deg,#070f11dc,#07101243),url(mirror.webp)}
+.faces{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(100%,680px);margin:15px auto}
+.faces .frame,.profile .frame{display:flex;justify-content:flex-start;align-items:center;aspect-ratio:1/2;align-self:center}
+.faces img,.profile img{flex:none}
+.profile{display:grid;grid-template-columns:1fr 1.6fr;gap:20px;max-width:650px;margin:auto}
+.profile .row{padding:7px 0}
+.quiz{background:linear-gradient(#070f11d6,#071012c4),url(mirror.webp) center/cover;padding:38px;min-height:280px}
+.quiz h2{text-shadow:0 2px 8px black}
+.quiz .ballot{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+@media(max-width:600px){.quiz{padding:18px}.quiz .ballot{grid-template-columns:1fr}.profile{gap:11px}.profile .row{padding:6px 0}}
+@media(max-height:820px) and (min-width:861px){.menu :is(button,a){padding:8px}}
+@media(max-width:860px){.lobby{padding-top:19svh;background-size:auto,auto 46vh}.menu :is(button,a){padding:9px}.poster p{margin:2px 0 10px}}
+.caption{position:fixed;z-index:40;bottom:8px;left:50%;transform:translateX(-50%);max-width:94vw;width:max-content;padding:5px 12px;background:#061210ea;border-left:2px solid var(--mint);font-size:14px;pointer-events:none;color:#fff}
+.caption:empty{display:none}
+@media(max-width:520px){.caption{font-size:12px}}

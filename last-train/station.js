@@ -65,7 +65,8 @@ function home(){
       <button data-do="story"><i>04</i><span><b>第六张票</b><small>密室调查 · 三个她，只有一人能上车</small></span></button>
       <button data-do="vigil"><i>05</i><span><b>守夜</b><small>实时抓拍 · 门外有人</small></span></button>
       <button data-do="duo"><i>06</i><span><b>隔窗密语</b><small>双人异屏 · 合作解谜</small></span></button>
-      <button data-do="party"><i>07</i><span><b>谁没车票</b><small>3–8 人同机 · 秘密投票</small></span></button>
+      <button data-do="mirror"><i>07</i><span><b>镜中来客</b><small>扮演伪人 · 借一张脸</small></span></button>
+      <button data-do="party"><i>08</i><span><b>谁没车票</b><small>3–8 人同机 · 秘密投票</small></span></button>
 
     </div>
     <div class="facts"><button data-do="archive">档案与隐藏关　→</button><span>异常 ${progress.found.length} / 15</span></div>
@@ -79,7 +80,7 @@ function archive(){
       return frame(car,i,got,got?cast[car][i][0]:'未解密','file:'+n,got?'':'locked');
     }).join('')+'</div>';
   }
-  page('archive','卷宗室',html.concat('<div class="actions"><button data-do="soundSettings">声音设置</button><button data-do="offline">离线游玩说明</button></div>').replace('</div><p>','</div><div id="badges"></div><p>'));
+  page('archive','卷宗室',html.concat('<div class="actions"><button data-do="radioShow">广播回放</button><button data-do="soundSettings">声音设置</button><button data-do="offline">离线游玩说明</button></div>').replace('</div><p>','</div><div id="badges"></div><p>'));
   badgePanel();
 }
 function file(n){
@@ -197,3 +198,4 @@ home();
 actions.offline=()=>popup('离线游玩','<div class="guide">'+$('offlineInfo').textContent+'</div><p>网页会在浏览器允许时缓存本游戏。资源就绪后，可以收藏这个链接，或在浏览器菜单中选择“添加到主屏幕”。</p><p>存档属于本设备当前浏览器。清除站点数据可能同时移除进度和已缓存的资源。</p>');
 
 actions.soundSettings=Soundscape.settings;
+actions.radioShow=Soundscape.radio;

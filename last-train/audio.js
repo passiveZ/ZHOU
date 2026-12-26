@@ -3,12 +3,52 @@ const Soundscape=(()=>{
  const btn=document.getElementById('audio');
  const classic=!!btn.querySelector('svg');
  const key='night-express-mix';
- let mix={railbed:63,storm:45,effects:54},enabled=false,place='home',ctx=null;
+ let mix={railbed:63,storm:45,effects:54,voice:68},enabled=false,place='home',ctx=null;
  try{Object.assign(mix,JSON.parse(localStorage.getItem(key)))}catch{}
  const tracks={};
  const levels={station:[.18,1],cabin:[.55,.95],moving:[1,.33],silent:[0,0]};
  const atStation=['home','journey','archive','zero','zeroEnd','story','storyEnd','party','partyEnd','secret','duo','duoPlay','duoEnd'];
+ const lines=[
+   '各位旅客，这是今晚最后一趟车。请看一看，你身边的人。',
+   '请出示车票，依次接受查验。请勿遮挡面部。',
+   '监控室请注意，请检查监控画面。',
+   '夜班开始。听到敲门声，请立即锁门。',
+   '终点站，东海岸到了。请下车。',
+   '车上多了一个人。',
+   '站台上有三个人，使用了同一个名字。',
+   '请不要照镜子。里面的那个人，跟你长得一样。'
+ ];
+ const caption=document.createElement('div');
+ caption.className='caption';
+ caption.setAttribute('role','status');
+ document.body.append(caption);
+ let pa=null,captionTimer,spoken=new Set();
+ const channel=()=>({home:0,check:1,watch:2,live:3,story:6,cabin:6,mirror:7,moving:0})[place];
+ function clearSpeech(){
+   if(pa){pa.pause();pa=null}
+   caption.textContent='';clearTimeout(captionTimer);
+ }
+ function announce(id,force=false){
+   if(!enabled||document.hidden||id===undefined||(!force&&spoken.has(id)))return;
+   clearSpeech();
+   spoken.add(id);
+   caption.textContent='广播　'+lines[id];
+   const showFor=[6800,6700,4200,5700,4500,2900,4700,6300][id];
+   captionTimer=setTimeout(clearSpeech,showFor+800);
+   if(mix.voice>0){
+    pa=new Audio('ann'+id+'.mp3');
+    pa.volume=mix.voice/100;pa.play().catch(()=>{});
+   }
+ }
+ function change(id){
+   const before=channel();
+   place=id;update();
+   if(before===channel())return;
+   clearSpeech();
+   announce(channel());
+ }
  function update(){
+   if(pa)pa.volume=mix.voice/100;
    const [rail,rain]=levels[place==='cabin'?'cabin':atStation.includes(place)?'station':'moving'];
    if(!tracks.railbed)return;
    tracks.railbed.volume=rail*mix.railbed/100;
@@ -21,6 +61,7 @@ const Soundscape=(()=>{
    for(const el of [tracks.railbed,tracks.storm])el.play().catch(()=>{});
  }
  function stop(){
+   clearSpeech();
    ctx?.suspend().catch(()=>{});
    Object.values(tracks).forEach(el=>el.pause());
  }
@@ -47,7 +88,7 @@ const Soundscape=(()=>{
    btn.setAttribute('aria-pressed',String(on));
    if(classic)btn.querySelector('use').setAttribute('href',on?'#sound':'#silent');
    else btn.textContent=on?'音效 开':'音效 关';
-   if(on){resume();cue()}else stop();
+   if(on){resume();cue();announce(channel(),true)}else stop();
  }
  function knock(){
    if(!enabled||document.hidden)return;
@@ -55,7 +96,7 @@ const Soundscape=(()=>{
    el.play().catch(()=>{});
  }
  function settings(){
-   const names={railbed:'列车',storm:'雨声',effects:'交互和警报'};
+   const names={railbed:'列车',storm:'雨声',effects:'交互和警报',voice:'列车广播'};
    popup('声音设置',Object.keys(names).map(k=>'<label class="row">'+names[k]+'<input type="range" style="width:47%;margin-left:auto" min="0" max="100" data-vol="'+k+'" value="'+mix[k]+'"><output>'+mix[k]+'</output></label>').join('')+'<p>音量会保留。每次重新打开页面时声音默认关闭。</p>',[[enabled?'全部静音':'开启声音',()=>set(!enabled)],['完成']]);
    document.querySelectorAll('[data-vol]').forEach(el=>{
      el.oninput=()=>{
@@ -70,5 +111,17 @@ const Soundscape=(()=>{
  document.addEventListener('visibilitychange',()=>document.hidden?stop():resume());
  window.addEventListener('pagehide',stop);
  window.addEventListener('pageshow',resume);
- return {cue,knock,settings,place(id){place=id;update()}};
+ function radio(){
+   const labels=['末班车','请出示车票','监控室','夜班开始','东海岸','多出的乘客','同名者','镜子'];
+   popup('车站广播','<p>选择一条回放。播放会开启声音，广播音量沿用当前设置。</p><div class="ballot" id="program">'+labels.map((v,i)=>'<button data-n="'+i+'">'+v+'</button>').join('')+'</div><p id="subtitle"></p>',[['停止播放',clearSpeech]]);
+   document.getElementById('program').onclick=e=>{
+     if(!e.target.dataset.n)return;
+     const i=Number(e.target.dataset.n);
+     if(!enabled)set(true);
+     announce(i,true);
+     document.getElementById('subtitle').textContent=lines[i];
+   };
+   document.getElementById('sheet').addEventListener('close',clearSpeech,{once:true});
+ }
+ return {cue,knock,settings,announce,place:change,radio};
 })();
