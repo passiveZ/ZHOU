@@ -93,7 +93,8 @@ function home(){
       <button data-do="journey"><i>03</i><span><b>封锁线</b><small>七站生存 · 分岔路线与每日挑战</small></span></button>
       <button data-do="story"><i>04</i><span><b>第六张票</b><small>密室调查 · 三个她，只有一人能上车</small></span></button>
       <button data-do="vigil"><i>05</i><span><b>守夜</b><small>实时抓拍 · 门外有人</small></span></button>
-      <button data-do="party"><i>06</i><span><b>谁没车票</b><small>3–8 人同机 · 秘密投票</small></span></button>
+      <button data-do="duo"><i>06</i><span><b>隔窗密语</b><small>双人异屏 · 合作解谜</small></span></button>
+      <button data-do="party"><i>07</i><span><b>谁没车票</b><small>3–8 人同机 · 秘密投票</small></span></button>
 
     </div>
     <div class="facts"><button data-do="archive">档案与隐藏关　→</button><span>异常 ${progress.found.length} / 15</span></div>

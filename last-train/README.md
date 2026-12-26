@@ -66,3 +66,11 @@
 在支持 Service Worker 的浏览器中，第一次通过 HTTPS 或 localhost 加载游戏会准备离线资源。到档案底部查看离线状态。缓存和进度只在当前浏览器保留，清理网站数据会导致丢失。缓存范围限定在本游戏目录，其他游戏不受影响。
 
 发布前运行 `node build-offline.cjs` 更新清单，运行 `node build-offline.cjs --check` 检查有无遗漏。文件直开不依赖 Service Worker。
+
+## 隔窗密语
+
+双人异屏合作。司机创建六位车次，把邀请链接或车次交给调度员，调度员在另一台设备接入。两边各自持有半份情报，按序核验五关。邀请无需服务器和账号，语音请用自己的通话工具或当面交谈。进度独立保存在各自浏览器，只用相同车次生成一致的题目。每一关都可以回看已完成的线索。
+
+## 复测
+
+`node test.cjs`、`node route-test.cjs`、`node zero-test.cjs` 使用 Node.js 标准库。双人端到端测试使用 Python、Playwright 与 Chromium，在游戏目录运行 `python tests/test_pair.py`，测试从两个隔离窗口的可见内容中求解所有关卡。
