@@ -60,7 +60,7 @@ function home(){
     <div class="menu">
       <button data-do="checkpoint"><i>00</i><span><b>检票口</b><small>逐人盘查 · 三夜二十人</small></span></button>
       <button data-do="watch"><i>01</i><span><b>异常监控</b><small>${reel?.phase==='report'?'查看复盘 · '+reel.points+' 分':reel?'继续第 '+(reel.index+1)+' 段录像':'回看录像，截获变形瞬间'}</small></span></button>
-      <a href="classic.html"><i>02</i><span><b>经典值班</b><small>${old&&old.phase!=='end'?'继续第 '+(old.level+1)+' 节车厢':'审问乘客，识破谎言'}</small></span></a>
+      <button data-do="detect"><i>02</i><span><b>经典值班</b><small>${old&&old.phase!=='end'?'继续第 '+(old.level+1)+' 节车厢':'经典三关 · 十二宗疑案'}</small></span></button>
       <button data-do="journey"><i>03</i><span><b>封锁线</b><small>七站生存 · 分岔路线与每日挑战</small></span></button>
       <button data-do="story"><i>04</i><span><b>第六张票</b><small>密室调查 · 三个她，只有一人能上车</small></span></button>
       <button data-do="vigil"><i>05</i><span><b>守夜</b><small>实时抓拍 · 门外有人</small></span></button>
