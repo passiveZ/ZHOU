@@ -73,10 +73,10 @@
  function details(){
   const r=marks.get(chosen);
   const live=resume(chosen,false);
-  const label=live?.phase==='end'?'复盘':live?'继续值班':chosen===today?'开始今日题':'开始补题';
+  const label=live?.phase==='end'?'复盘':live?'继续值班':r?'本机练习':chosen===today?'开始今日题':'开始补题';
   const text=r?'<p>'+D.elapsed(r)+'　·　推演 '+r[2]+' 次　·　'+(r[3]?'已测温':'未测温')+'</p>':
    '<p>'+(today===chosen?'北京时间每天零点开放。':'可补做往期题，按日期单独保存。')+'</p>';
-  return '<div class="cgChoice"><div><small>'+chosen+'</small><b>'+status(chosen)+'</b>'+text+'</div>'+
+  return '<div class="cgChoice"><div><small>'+chosen+(r&&!live?' · 已导入':'')+'</small><b>'+status(chosen)+'</b>'+text+'</div>'+
    '<a href="'+dateKey(chosen)+'" class="hot" id="cgEnter">'+label+' →</a></div>';
  }
  function calendar(scroll=true){
@@ -116,7 +116,7 @@
  function lounge(){
   const recap=[...duels].sort((a,b)=>Number(!!a[1].row)-Number(!!b[1].row));
   const rows=recap.map(([code,run])=>'<a href="'+matchKey(code)+'"><b>'+code+'</b>'+
-    (run.row?ticks(run.row)+'<small>'+D.good(run.row)+' / 3　复盘 ›</small>':'<small>继续第 '+run.level+' 节 ›</small>')+'</a>').join('');
+    (run.row?ticks(run.row)+'<small>'+D.good(run.row)+' / 3　'+(resume(code,true)?'复盘':'本机练习')+' ›</small>':'<small>继续第 '+run.level+' 节 ›</small>')+'</a>').join('');
   page('calendar','同题挑战','<section class="cgWrap"><div class="cgHero cgGroup"><div class="tag">K731　/　六位班次</div><h1>同题挑战</h1>'+
    '<p>各自上车，终点对照成绩。</p><div class="actions">'+B('calendar','值班日历')+B('cgNew','新建班次 →','hot')+'</div></div>'+
    '<div class="cgTwo"><section class="cgRecord"><h3>接收挑战</h3><p>输入六位班次号，或粘贴完整的挑战链接或成绩文字。</p>'+

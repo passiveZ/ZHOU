@@ -1,11 +1,16 @@
 'use strict';
 // Transfer only persistent achievements. Imported keys never select storage entries.
 const Passbook=(()=>{
- const signature='K731/pass/1',limit=192*1024;
- const sets={badges:32,found:15,sixth:4,mirror:4,notes:3};
- const tuples={watch:2,gate:2,route:2,vigil:3,night:3,yard:2,cases:12};
+ const dates=typeof module!=='undefined'&&module.exports?require('./calendar.js'):RailDates;
+ const signature='K731/pass/2',limit=640*1024;
+ const oldSets={badges:32,found:15,sixth:4,mirror:4,notes:3};
+ const oldTuples={watch:2,gate:2,route:2,vigil:3,night:3,yard:2,cases:12};
+ const sets={...oldSets,badges:48,claimEnds:3,relics:9};
+ const tuples={...oldTuples,school:9,cards:3,claim:3};
  const flags=['group','zero'];
- const fields=['game','classic','daily','charts',...Object.keys(sets),...Object.keys(tuples),...flags];
+ const main=['game','classic','daily','charts',...flags];
+ const oldFields=[...main,...Object.keys(oldSets),...Object.keys(oldTuples)];
+ const fields=[...main,...Object.keys(sets),...Object.keys(tuples),'puzzles','races'];
  const max=Number.MAX_SAFE_INTEGER;
  function clean(v,n=max){return Number.isSafeInteger(v)&&v>=0&&v<=n}
  function valid(p,decode){
@@ -16,7 +21,13 @@ const Passbook=(()=>{
    if(!Array.isArray(a)||a.length>size||a.some(v=>!clean(v,size-1))||new Set(a).size!==a.length)return false;
   }
   for(const [k,len] of Object.entries(tuples)){
-   if(!Array.isArray(p[k])||p[k].length!==len||!p[k].every(n=>clean(n,k==='cases'?3:max)))return false;
+   if(!Array.isArray(p[k])||p[k].length!==len||!p[k].every(n=>clean(n,k==='cases'||k==='school'?3:max)))return false;
+  }
+  if(p.claim[1]>2550||p.claim[2]>p.claim[0]||p.cards[2]>1)return false;
+  for(const set of ['puzzles','races']){
+   const rows=p[set];
+   if(!Array.isArray(rows)||rows.length>4800||!rows.every(v=>dates.isRow(v,set==='races'))||
+    new Set(rows.map(v=>v[0])).size!==rows.length)return false;
   }
   if(flags.some(k=>typeof p[k]!=='boolean'))return false;
   if(!Array.isArray(p.daily)||p.daily.length>4800||!Array.isArray(p.charts)||p.charts.length>30)return false;
@@ -39,6 +50,10 @@ const Passbook=(()=>{
   const route=read('line-stats',{best:0,win:0,daily:{}});
   const patrol=read('patrol-log',{pages:[],wins:[0,0],perfect:0}),lab=read('yard-log',{count:0,perfect:0,records:[]});
   const ranks=read('cases-v1',{ranks:{}}).ranks;
+  const cards=read('cards-best',{score:0,wins:0}),last=read('cards',null);
+  const cleanRun=last?.phase==='end'&&last.win&&Array.isArray(last.history)&&last.history.length===5&&last.history.every(h=>h?.errors===0&&h?.hints===0);
+  const claim=read('claim-stats',{wins:0,best:0,perfect:0,endings:[],relics:[]});
+  const book=read('classic-journal',{days:[],matches:[]});
   return {
    game:signature,
    classic:read('classic',0),badges:read('career-v1',{owned:[]}).owned,
@@ -48,7 +63,10 @@ const Passbook=(()=>{
    cases:Array.from({length:12},(_,i)=>ranks[i]||0),
    daily:Object.entries(route.daily).map(([day,v])=>[+day,v]),
    charts:lab.records.map(v=>[v.code,v.score,v.time]),
-   group:read('party-finished',false),zero:read('zero-win',false)
+   group:read('party-finished',false),zero:read('zero-win',false),
+   school:read('school-log',Array(9).fill(0)),cards:[cards.score,cards.wins,Number(!!cards.clean||!!cleanRun)],
+   claim:[claim.wins,claim.best,claim.perfect],claimEnds:claim.endings,relics:claim.relics,
+   puzzles:book.days,races:book.matches
   };
  }
  const both=(a,b)=>[...new Set([...a,...b])];
@@ -66,11 +84,28 @@ const Passbook=(()=>{
    if(old?(old[1]<score||(old[1]===score&&old[2]>time)):charts.size<30)charts.set(code,item);
   }
   merged.charts=[...charts.values()];
+  for(const key of ['puzzles','races']){
+   const rows=new Map(local[key].map(r=>[r[0],r]));
+   for(const item of other[key]){
+    const previous=rows.get(item[0]);
+    if(!previous)rows.set(item[0],item);
+    else if(key==='puzzles'&&item[5]&&!previous[5])rows.set(item[0],[...previous.slice(0,5),1]);
+   }
+   merged[key]=[...rows.values()];
+  }
   return merged;
  }
  function parse(str,decode){
   if(typeof str!=='string'||str.length>limit)return null;
-  try{const p=JSON.parse(str);return valid(p,decode)?p:null}catch{return null}
+  try{
+   let p=JSON.parse(str);
+   if(p?.game==='K731/pass/1'){
+    if(Object.keys(p).length!==oldFields.length||oldFields.some(k=>!Object.hasOwn(p,k))||
+       !Array.isArray(p.badges)||p.badges.some(n=>!clean(n,31)))return null;
+    p={...collect((k,d)=>d),...p,game:signature};
+   }
+   return valid(p,decode)?p:null;
+  }catch{return null}
  }
  function entries(p,read){
   const c=read('career-v1',{owned:[],wear:-1,cover:0,unread:[]});
@@ -86,6 +121,9 @@ const Passbook=(()=>{
    'patrol-log':{wins:p.night.slice(0,2),perfect:p.night[2],pages:p.notes},
    'yard-log':{count:p.yard[0],perfect:p.yard[1],records:p.charts.map(([code,score,time])=>({code,score,time}))},
    'cases-v1':{games:read('cases-v1',{games:{}}).games,ranks},
+   'cards-best':{score:p.cards[0],wins:p.cards[1],clean:!!p.cards[2]},
+   'claim-stats':{wins:p.claim[0],best:p.claim[1],perfect:p.claim[2],endings:p.claimEnds,relics:p.relics},
+   'school-log':p.school,'classic-journal':{days:p.puzzles,matches:p.races},
    'party-finished':p.group,'zero-win':p.zero
   };
  }

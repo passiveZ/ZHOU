@@ -39,18 +39,28 @@ def test_passbook():
                    'cases-v1':{'ranks':{'1':3,'2':2},'games':{}},
                    'line-stats':{'win':2,'best':571,'daily':{'20260221':481}},
                    'gate-stats':{'best':1200,'wins':0},
-                   'vigil-best':[460,1000,0]})
+                   'vigil-best':[460,1000,0],
+                   'claim-stats':{'wins':1,'best':2350,'perfect':1,'relics':[4,7,8],'endings':[1,2]},
+                   'school-log':[3,1,3,0,0,0,0,0,0],
+                   'cards-best':{'score':840,'wins':1,'clean':True},
+                   'classic-journal':{'days':[['2026-01-30',7,0,0,675,1]],'matches':[['667788',3,0,0,720,0]]}})
         a.evaluate("localStorage.setItem('last-train-v1-best','2')")
         a.reload()
         shot(a,'pass')
         file=export(a)
         data=json.loads(file.read_text())
         assert data['classic']==2 and data['notes']==[0,2]
+        assert data['game']=='K731/pass/2'
         assert 'games' not in data and 'trip' not in data
         prepare(b,{'records':{'found':[2,5],'best':300,'runs':0},
                    'sixth-ends':[2],'cases-v1':{'ranks':{'2':3},'games':{}},
                    'line-stats':{'win':1,'best':970,'daily':{'20260222':371}},
-                   'vigil-best':[1540,170,3000]})
+                   'vigil-best':[1540,170,3000],
+                   'school-log':[1,3,0,1,0,0,0,0,0],
+                   'claim-stats':{'wins':2,'best':1800,'perfect':0,'relics':[0,2],'endings':[0]},
+                   'classic-journal':{'days':[['2026-01-29',6,1,0,720,1]],'matches':[]},
+                   'cards':{'version':1,'level':1,'phase':'play'},'claim-story':{'version':1},
+                   'lesson-5':{'seed':543,'picks':[0],'shown':True}})
         b.evaluate("""()=>{
           localStorage.setItem('unrelated-game','KEEP');
           localStorage.setItem('night-express-yard-drafts',JSON.stringify({2:Yard.theatre}));
@@ -77,7 +87,8 @@ def test_passbook():
         b.locator('dialog .hot').click()
         expect(b.locator('#badges')).to_be_visible()
         merged=local(b)
-        for key in ['unrelated-game','night-express-patrol-v1','night-express-yard-drafts']:
+        for key in ['unrelated-game','night-express-patrol-v1','night-express-yard-drafts',
+                    'night-express-cards','night-express-claim-story','night-express-lesson-5']:
             assert merged[key]==before[key]
         b.click('[data-do="passbook"]')
         result=json.loads(export(b).read_text())
@@ -85,9 +96,26 @@ def test_passbook():
         assert result['vigil']==[1540,1000,3000]
         assert result['route']==[970,2] and result['daily']==[[20260221,481],[20260222,371]]
         assert result['cases'][1:3]==[3,3]
+        assert result['school']==[3,3,3,1,0,0,0,0,0]
+        assert result['cards']==[840,1,1] and result['claim']==[2,2350,1]
+        assert result['relics']==[0,2,4,7,8] and result['claimEnds']==[0,1,2]
+        assert len(result['races'])==1 and len(result['puzzles'])==2
         b.fill('#recordText',file.read_text())
         b.click('[data-do="reviewRecord"]')
         expect(b.locator('#transferStatus')).to_contain_text('无需合并')
+        old={k:v for k,v in data.items() if k not in ['school','cards','claim','relics','claimEnds','races','puzzles']}
+        old['game']='K731/pass/1'
+        old['badges']=[n for n in old['badges'] if n<32]
+        old['classic']=3
+        b.fill('#recordText',json.dumps(old))
+        b.click('[data-do="reviewRecord"]')
+        b.locator('dialog .hot').click()
+        expect(b.locator('#badges')).to_be_visible()
+        b.click('[data-do="passbook"]')
+        upgraded=json.loads(export(b).read_text())
+        assert upgraded['classic']==3
+        for k in ['school','cards','claim','relics','claimEnds','races','puzzles']:
+            assert upgraded[k]==result[k],k
         assert not errors,errors
         browser.close()
         web.shutdown()

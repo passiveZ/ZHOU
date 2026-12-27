@@ -11,6 +11,8 @@ function badgeEvidence(book){
  const joined=p.badges.includes(24)||load('two')?.stage===5;
  const patrol={pages:p.notes,wins:p.night.slice(0,2),perfect:p.night[2]};
  const lab={count:p.yard[0],perfect:p.yard[1]};
+ const calendar=RailDates.stats(p.puzzles);
+ const independent=r=>r[1]===7&&r[2]===0&&r[3]===0;
  return [
   ['初见','首次取证成功',progress.found.length>=1],
   ['放映员','收录 5 份异常',progress.found.length>=5],
@@ -43,7 +45,23 @@ function badgeEvidence(book){
   ['第四张底片','找回主线夜巡的三篇手记',patrol.pages.length===3],
   ['孤灯','单次主线巡查中找齐手记，无失误且未点提示差异',patrol.perfect>0],
   ['异乡人','通过任一图纸室挑战',lab.count>0],
-  ['领航员','图纸室挑战取回暗号，无失误且未点提示差异',lab.perfect>0]
+  ['领航员','图纸室挑战取回暗号，无失误且未点提示差异',lab.perfect>0],
+  ['开闸','暗格牌局结算时至少通过一站',p.cards[0]>0],
+  ['末票','在暗格牌局通过全部五站',p.cards[1]>0],
+  ['不动声色','暗格牌局五站零失误，不查询出牌建议',!!p.cards[2]],
+  ['有主之物','在第零站归还一件失物',p.relics.length>0],
+  ['九格抽屉','收集九种失物的归还记录',p.relics.length===9],
+  ['第十六人','在第零站完成一次结局',p.claim[0]>0],
+  ['信号员','在第零站接通十七年前的信号',p.claimEnds.includes(2)],
+  ['物归原主','在第零站亲手修好全部设备，取得 2550 分',p.claim[1]===2550],
+  ['跟车生','完成任意一课夜班实训',p.school.some(Boolean)],
+  ['结业','完成全部九课夜班实训',p.school.every(Boolean)],
+  ['独当一面','夜班实训集齐 27 星',p.school.every(v=>v===3)],
+  ['出勤','在值班日历留下任意一份成绩',calendar.total>0],
+  ['整周夜班','每日谜题连续七天当日交卷',calendar.longest>=7],
+  ['只凭证词','每日谜题三节全对，未使用推演和测温',p.puzzles.some(independent)],
+  ['另一班车','完成一次同题挑战',p.races.length>0],
+  ['同路人','同题挑战三节全对，未使用推演和测温',p.races.some(independent)]
  ];
 }
 const Career=(()=>{
@@ -52,20 +70,24 @@ const Career=(()=>{
  const btn=railButton;
  const art=[
   ['night','雾港末班',0,50],['dawn','日出时分',2,52],['platform','三个她',4,51],
-  ['mirror','镜中倒影',6,56],['zero','沉没的时钟',8,50],['lantern','花灯夜渡',12,79]
+  ['mirror','镜中倒影',6,56],['zero','沉没的时钟',8,50],['lantern','花灯夜渡',12,79],
+  ['vault','寄存处',16,50],['dispatch','夜班调度',24,66],['cabin','隧道尽头',32,56],['snow','雪线回声',40,68]
  ];
- const rank=['见习列车员','夜班乘务员','巡查员','站务长','雾港督察','特级调度员','终身站长'];
- const min=[0,3,6,10,16,24,32];
+ const rank=['见习列车员','夜班乘务员','巡查员','站务长','雾港督察','特级调度员','终身站长','雪线领航员','雾港守望者'];
+ const min=[0,3,6,10,16,24,32,40,48];
  const route=[...Array(4).fill('watch'),'classic','classic','journey','journey','journey','story','story','story',
    'vigil','vigil','party','zero','checkpoint','checkpoint','mirror','mirror','mirror',
-   'casebook','casebook','casebook','duo','patrol','patrol','patrol','patrol','patrol','yard','yard'];
+   'casebook','casebook','casebook','duo','patrol','patrol','patrol','patrol','patrol','yard','yard',
+   'cards','cards','cards','claim','claim','claim','claim','claim','school','school','school',
+   'calendar','calendar','calendar','cgDuel','cgDuel'];
  const place={watch:'异常监控',classic:'经典三关',journey:'封锁线',story:'第六张票',vigil:'守夜',
-  party:'谁没车票',zero:'零号车厢',checkpoint:'检票口',mirror:'镜中来客',casebook:'十二宗疑案',duo:'隔窗密语',patrol:'地下夜巡',yard:'图纸室'};
- const records=new Set(['records','line-stats','sixth-ends','vigil-best','party-finished','zero-win','gate-stats','mirror-ends','cases-v1','two','patrol-log','yard-log']);
+  party:'谁没车票',zero:'零号车厢',checkpoint:'检票口',mirror:'镜中来客',casebook:'十二宗疑案',duo:'隔窗密语',patrol:'地下夜巡',yard:'图纸室',
+  cards:'暗格牌局',claim:'第零站',school:'夜班实训',calendar:'值班日历',cgDuel:'同题挑战'};
+ const records=new Set(['records','line-stats','sixth-ends','vigil-best','party-finished','zero-win','gate-stats','mirror-ends','cases-v1','two','patrol-log','yard-log','cards-best','claim-stats','school-log','classic-journal']);
  const rankId=()=>min.filter(n=>n<=state.owned.length).length-1;
  const read=()=>state.unread.length;
  const save=()=>write(dataKey,state);
- let table=[],filter=0,ready=false;
+ let table=[],filter=0,ready=false,category='';
  function refresh(){
   table=badgeEvidence();
   const before=state.owned.length;
@@ -120,7 +142,11 @@ const Career=(()=>{
  }
  function room(choice=0,scroll=true){
   refresh();filter=choice;
-  const order=table.map((_,i)=>i).filter(i=>!choice||(choice===1?!table[i][2]:table[i][2]));
+  const order=table.map((_,i)=>i).filter(i=>(!category||category===route[i])&&(!choice||(choice===1?!table[i][2]:table[i][2])));
+  const options=Object.keys(place).map(key=>{
+   const group=table.filter((_,i)=>route[i]===key);
+   return '<option value="'+key+'" '+(key===category?'selected':'')+'>'+place[key]+'　'+group.filter(b=>b[2]).length+' / '+group.length+'</option>';
+  }).join('');
   order.sort((a,b)=>Number(state.unread.includes(b))-Number(state.unread.includes(a)));
   const tiles=order.map(i=>{
    const [name,desc,got]=table[i],tag=state.wear===i?'佩戴中':state.unread.includes(i)?'新获得':got?'已获得':'未获得';
@@ -129,8 +155,10 @@ const Career=(()=>{
   });
   page('medals','值班徽章','<div class="bar"><h2>值班徽章</h2>'+btn('archive','返回档案')+'</div>'+summary()+
    '<div class="tabs medalTabs">'+['全部','未获得','已获得'].map((label,i)=>btn('filterMedals:'+i,label,i===choice?'on':'')).join('')+btn('covers','更换封面')+'</div>'+
-   (tiles.length?'<div class="honors">'+tiles.join('')+'</div>':'<div class="guide">'+(choice===1?'所有徽章已收齐。':'在任意模式完成徽章条件，就能在这里佩戴。')+'</div>')+
+   '<div class="medalSelect"><label>按玩法查看<select id="medalSource"><option value="">全部玩法</option>'+options+'</select></label><small>显示 '+order.length+' 枚</small></div>'+
+   (tiles.length?'<div class="honors">'+tiles.join('')+'</div>':'<div class="guide">'+(choice===1?(category?'本玩法徽章已收齐。':'所有徽章已收齐。'):'在对应模式完成徽章条件，就能在这里佩戴。')+'</div>')+
    '<div class="actions">'+btn('archive','返回档案')+btn('home','返回车站')+'</div>',scroll);
+  $('medalSource').onchange=e=>{category=e.target.value;room(filter,false);$('medalSource').focus({preventScroll:true})};
   markRead();
  }
  function detail(i){
@@ -167,7 +195,7 @@ const Career=(()=>{
   else buttons.push(['查看徽章',()=>room(1)]);
   popup(name,'<img class="full" src="'+img+'.webp" alt="'+name+'">'+(need>0?'<p>还需 '+need+' 枚徽章。</p>':''),buttons);
  }
- Object.assign(actions,{medals:()=>room(),medalInfo:detail,covers:chooseCover,coverPreview:preview,filterMedals:i=>room(i,false)});
+ Object.assign(actions,{medals:()=>{category='';room()},medalInfo:detail,covers:chooseCover,coverPreview:preview,filterMedals:i=>room(i,false)});
  refresh();title();
  window.addEventListener('station-home',()=>{refresh();title()});
  window.addEventListener('record-save',e=>{if(records.has(e.detail))refresh()});

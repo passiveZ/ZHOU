@@ -217,7 +217,8 @@
  function finish(win){
   run.phase='end';run.win=win;
   const old=stats();
-  write('cards-best',{score:Math.max(old.score,total()),wins:old.wins+Number(win)});
+  const clean=!!old.clean||win&&run.history.every(h=>h.errors===0&&h.hints===0);
+  write('cards-best',{score:Math.max(old.score,total()),wins:old.wins+Number(win),clean});
   save();end();
  }
  function end(){

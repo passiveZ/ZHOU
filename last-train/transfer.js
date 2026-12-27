@@ -14,7 +14,10 @@
   ['故事与镜中结局',p.sixth.length+p.mirror.length],['疑案星级',p.cases.reduce((s,n)=>s+n,0)],
   ['夜巡手记',p.notes.length],['经典答对车厢',p.classic],
   ['封锁线最高分',p.route[0]],['检票最高分',p.gate[0]],['守夜最高分',Math.max(...p.vigil)],
-  ['录像最高分',p.watch[0]],['主线夜巡通关',p.night[0]+p.night[1]],['图纸室通关',p.yard[0]]
+  ['录像最高分',p.watch[0]],['主线夜巡通关',p.night[0]+p.night[1]],['图纸室通关',p.yard[0]],
+  ['暗格最高分',p.cards[0]],['暗格通关',p.cards[1]],['第零站最高分',p.claim[1]],['第零站结局',p.claimEnds.length],
+  ['归还物品',p.relics.length],['实训星级',p.school.reduce((n,v)=>n+v,0)],
+  ['每日题完成',p.puzzles.length],['同题挑战',p.races.length]
  ];
  const message=t=>{$('transferStatus').textContent=t};
  function book(){
@@ -29,7 +32,8 @@
    '<div class="passport"><section><h3>本机收藏与纪录</h3><div class="passportGrid">'+metrics+'</div>'+
    '<div class="actions">'+btn('saveRecord','下载成绩文件','on')+btn('copyRecord','复制成绩')+'</div>'+
    '<p>仅在浏览器本地处理。只带走收藏、成就和成绩。未完对局、图纸草稿、昵称、声音偏好及封面选择保留在原设备。</p></section>'+
-   '<section><h3>从另一台设备合并</h3><p>收藏取并集，每项分数、星级、累计次数取较高值。重复导入不会叠加次数。最多保留 30 张挑战图的个人纪录，本机已有的优先。</p>'+
+   '<section><h3>从另一台设备合并</h3><p>兼容第一版成绩文件。收藏取并集，每项最高分、星级、累计次数取较高值。重复导入不会叠加次数。最多保留 30 张挑战图的个人纪录。</p>'+
+   '<p>同一天或同一班次优先保留本机成绩。只迁移成绩摘要和出勤记录，原始推理过程保留在原设备。</p>'+
    '<label class="filePicker">选择成绩文件<input aria-label="选择成绩文件" id="recordFile" type="file" accept=".json,application/json,text/plain"></label>'+
    '<textarea id="recordText" aria-label="粘贴成绩" spellcheck="false" placeholder="或在这里粘贴整份成绩…" rows="5" maxlength="'+P.limit+'"></textarea>'+
    '<div role="status" id="transferStatus"></div><div class="actions">'+btn('reviewRecord','预览合并','hot')+'</div></section></div>');
