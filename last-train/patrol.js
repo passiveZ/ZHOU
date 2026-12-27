@@ -453,7 +453,7 @@ const NightPatrol=(()=>{
  window.addEventListener('pagehide',hide);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)hide()});
  Object.assign(actions,{
-  patrol:hub,patrolStart:intro,patrolResume:resume,patrolPause:menu,patrolMap:map,patrolTips:tips,
+  patrol:hub,patrolStart:intro,patrolResume:resume,patrolContinue:()=>{g=load(key);resume()},patrolPause:menu,patrolMap:map,patrolTips:tips,
   patrolShoot:shoot,patrolFlip:switchFilm,patrolAlbum:()=>album(),patrolLore:lore,
   patrolRetry(){start(g.level,g.hunt,g.seed,g.completed.slice(0,g.level))},
   patrolNext(){start(g.level+1,g.hunt,g.seed,g.completed)},

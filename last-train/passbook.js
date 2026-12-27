@@ -120,7 +120,7 @@ const Passbook=(()=>{
    'line-stats':{best:p.route[0],win:p.route[1],daily:Object.fromEntries(p.daily)},
    'patrol-log':{wins:p.night.slice(0,2),perfect:p.night[2],pages:p.notes},
    'yard-log':{count:p.yard[0],perfect:p.yard[1],records:p.charts.map(([code,score,time])=>({code,score,time}))},
-   'cases-v1':{games:read('cases-v1',{games:{}}).games,ranks},
+   'cases-v1':{...read('cases-v1',{games:{}}),ranks},
    'cards-best':{score:p.cards[0],wins:p.cards[1],clean:!!p.cards[2]},
    'claim-stats':{wins:p.claim[0],best:p.claim[1],perfect:p.claim[2],endings:p.claimEnds,relics:p.relics},
    'school-log':p.school,'classic-journal':{days:p.puzzles,matches:p.races},

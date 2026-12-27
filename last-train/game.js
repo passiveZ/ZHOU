@@ -72,6 +72,7 @@ function save(){
     const {rounds,...progress}=state;
     const data=JSON.stringify(progress);
     localStorage.setItem(key,data);lastSave=data;
+    if(progress.phase!=='end')D.remember(key);
   }catch{
     volatile=true;
     toast('无法保存进度，本次值班只在当前页面有效');

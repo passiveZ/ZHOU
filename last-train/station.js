@@ -51,32 +51,7 @@ function page(id,title,html,scroll=true){
   stage.innerHTML=html;
   if(scroll)window.scrollTo(0,0);
 }
-function home(){
-  let old;
-  try{old=JSON.parse(localStorage.getItem('last-train-v1'))}catch{}
-  page('home','夜间调度室',`<section class="poster">
-    <div class="tag">K731　/　23:47　·　雾港线</div>
-    <h1>末班车<span class="stamp">查无此人</span></h1>
-    <p>上车的有十五个人。下车的，未必都是人。</p>
-    <div class="menu">
-      <button data-do="patrol"><i>新</i><span><b>地下夜巡</b><small>第一人称 · 双面取证</small></span></button>
-      <button data-do="checkpoint"><i>00</i><span><b>检票口</b><small>逐人盘查 · 三夜二十人</small></span></button>
-      <button data-do="watch"><i>01</i><span><b>异常监控</b><small>${reel?.phase==='report'?'查看复盘 · '+reel.points+' 分':reel?'继续第 '+(reel.index+1)+' 段录像':'回看录像，截获变形瞬间'}</small></span></button>
-      <button data-do="detect"><i>02</i><span><b>经典值班</b><small>${old&&old.phase!=='end'?'继续第 '+(old.level+1)+' 节车厢':'经典三关 · 每日谜题 · 疑案'}</small></span></button>
-      <button data-do="journey"><i>03</i><span><b>封锁线</b><small>七站生存 · 分岔路线与每日挑战</small></span></button>
-      <button data-do="story"><i>04</i><span><b>第六张票</b><small>密室调查 · 三个她，只有一人能上车</small></span></button>
-      <button data-do="vigil"><i>05</i><span><b>守夜</b><small>实时抓拍 · 门外有人</small></span></button>
-      <button data-do="duo"><i>06</i><span><b>隔窗密语</b><small>双人异屏 · 合作解谜</small></span></button>
-      <button data-do="mirror"><i>07</i><span><b>镜中来客</b><small>扮演伪人 · 借一张脸</small></span></button>
-      <button data-do="party"><i>08</i><span><b>谁没车票</b><small>3–8 人同机 · 秘密投票</small></span></button>
-
-      <button class="claimLink" data-do="claim"><i>新</i><span><b>第零站</b><small>失物招领 · 追查冒领者</small></span></button>
-      <button class="deckLink" data-do="cards"><i>09</i><span><b>暗格牌局</b><small>五站调查 · 出牌取证</small></span></button>
-    </div>
-    <div class="facts"><button data-do="archive">档案与隐藏关　→</button><span>异常 ${progress.found.length} / 15</span></div>
-  </section>`);
-  window.dispatchEvent(new Event('station-home'));
-}
+function home(){Hall.lobby()}
 function archive(){
   let html='<div class="bar"><h2>异常档案</h2><button data-do="home">返回车站</button></div><p>在异常监控中截获对应的座位与时间，即可解密。已收集 <strong>'+progress.found.length+' / 15</strong></p>';
   for(let car=0;car<3;car++){
@@ -190,7 +165,9 @@ const actions={
 };
 stage.onclick=e=>{
   const el=e.target.closest('[data-do]');if(!el)return;
-  const [cmd,n]=el.dataset.do.split(':');if(cmd!=='patrolShoot')tone();actions[cmd](Number(n));
+  const [cmd,n]=el.dataset.do.split(':');if(!actions[cmd])return notify('正在接通站内线路，请稍后再试');
+  if(cmd!=='patrolShoot')tone();
+  actions[cmd](Number(n));
 };
 $('home').onclick=home;
 $('files').onclick=()=>screen==='archive'?home():archive();
@@ -199,7 +176,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();seek(reel.at+(e.key==='ArrowRight'?1:-1))}
   if(/^[1-5]$/.test(e.key))zoom(+e.key-1);
 });
-home();
+Hall.install();home();
 actions.offline=()=>popup('离线游玩','<div class="guide">'+$('offlineInfo').textContent+'</div><p>网页会在浏览器允许时缓存本游戏。资源就绪后，可以收藏这个链接，或在浏览器菜单中选择“添加到主屏幕”。</p><p>存档属于本设备当前浏览器。清除站点数据可能同时移除进度和已缓存的资源。</p>');
 
 actions.soundSettings=Soundscape.settings;

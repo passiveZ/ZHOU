@@ -18,6 +18,16 @@ const RailDates=(()=>{
  const badges=row=>parts(row[1]).map(v=>v?'🟩':'🟥').join('');
  const elapsed=row=>new Date((23*3600+47*60+row[4]%86400)*1000).toISOString().slice(11,19);
  const read=(key,def=null)=>{try{return JSON.parse(localStorage.getItem(key))??def}catch{return def}};
+ const recentKey='night-express-recent';
+ function recent(){
+  const items=read(recentKey,[]);
+  return Array.isArray(items)?items.filter(k=>typeof k==='string').slice(0,24):[];
+ }
+ function remember(key){
+  const before=recent();
+  if(before[0]===key)return;
+  try{localStorage.setItem(recentKey,JSON.stringify([key,...before.filter(k=>k!==key)].slice(0,24)))}catch{}
+ }
  function parse(search,hash='',now=today()){
   const q=new URLSearchParams(search),asked=q.get('date');
   const daily=q.get('daily')==='1',raw=q.get('match');
@@ -87,7 +97,7 @@ const RailDates=(()=>{
   for(let day=ontime.has(now)?now:offset(now,-1);ontime.has(day);day=offset(day,-1))current++;
   return {total:list.length,perfect:list.filter(r=>r[1]===7).length,ontime:ontime.size,longest,current};
  }
- return {publicGame,datePrefix,matchPrefix,journal,valid,today,offset,dayOf,code,dateNum,digits,matchSeed,parse,
+ return {publicGame,regular,recent,remember,datePrefix,matchPrefix,journal,valid,today,offset,dayOf,code,dateNum,digits,matchSeed,parse,
   compare,pack,unpack,parts,summary,good,badges,elapsed,shareLink,read,record,isRow,fetchBook,saveBook,log,stats};
 })();
 if(typeof module!=='undefined')module.exports=RailDates;

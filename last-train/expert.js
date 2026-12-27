@@ -31,7 +31,7 @@ const Cases=(()=>{
   '<div class="caseGrid">'+D.labels.map((_,i)=>entry(i,C.ranks[i]||0)).join('')+'</div><div class="actions">'+railButton('home','返回车站')+'</div>');
  }
  function open(i){
-  id=i;
+  id=i;C.last=i;
   if(!C.games[i]){
    C.games[i]={seed:1+random(99999999),marks:[0,0,0,0,0],hints:0,errors:0,revealed:0,solved:false};
   }

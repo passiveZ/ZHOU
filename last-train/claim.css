@@ -1,7 +1,4 @@
 /* The last branch of K731. Scope all rules to the station's lost property counter. */
-.menu .deckLink{grid-column:auto}
-.menu .deckLink:after{display:none!important}
-.menu .claimLink{border-color:#8b7050;border-left-color:#e9ba78;background:linear-gradient(100deg,#261f19fa,#191a18d6),url(vault.webp) center/cover}
 .clWrap{width:min(100%,1080px);margin:auto;--brass:#be995e;--cream:#ead7b2;--light:#fcdf9d;--wood:#1e1914}
 .clWrap :is(h1,h2){font-family:var(--title);letter-spacing:2px}
 .clWrap .tag{letter-spacing:1.2px}
