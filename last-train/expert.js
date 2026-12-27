@@ -8,7 +8,7 @@ const Cases=(()=>{
  const entry=(i,stars)=>railButton('caseOpen:'+i,'<small>案卷 '+num(i)+'　·　'+(i<4?'入门':i<8?'进阶':'困难')+'</small><b>'+D.labels[i][0]+'</b><span>'+'★'.repeat(stars)+'☆'.repeat(3-stars)+'</span>');
  let id,g,b;
  function detect(){
-  popup('选择推理模式','<p>经典三关从计数到反证。每日谜题按北京时间零点换题，所有人同题。十二宗疑案另有反向录音和分步提示。</p>',[['返回'],['十二宗疑案',catalog],['每日谜题',()=>location.href='classic.html?daily=1'],['经典三关',()=>location.href='classic.html','hot']]);
+  popup('选择推理模式','<p>第一次值班，可以先跟着实训学会读证词。经典三关从计数到反证。每日谜题按北京时间零点换题。十二宗疑案另有反向录音和分步提示。</p>',[['返回'],['夜班实训',()=>actions.school()],['十二宗疑案',catalog],['每日谜题',()=>location.href='classic.html?daily=1'],['经典三关',()=>location.href='classic.html','hot']]);
  }
  function catalog(){
   const total=Object.values(C.ranks).reduce((a,v)=>a+v,0);

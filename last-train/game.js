@@ -175,7 +175,7 @@ function render(){
   $('flag').lastElementChild.textContent=i>=0 && marked & (1<<i)?'取消':'标记';
   $('flag').disabled=i<0;
   $('submit').disabled=count(marked)!==quota();
-  $('notebook').title='免费重读 · 双人测温 · 推演';
+  $('notebook').title='免费重读 · 推理草稿 · 双人测温 · 推演';
   updateClock();
 }
 function modal(title,html,controls,locked=false){
@@ -207,8 +207,9 @@ function rules(){
     '<p>笔录里可标记、推演、测温。每节车厢只有一次全量推演，测温全程一次，需同时选择两人，耗时 90 秒。确认隔离后名单锁定。</p>'+
     '<details class="guide"><summary>怎样读懂证词</summary><p>01 号说「02 号是伪人。」如果 01 是人类，02 就是伪人。如果 01 是伪人，02 就是人类。</p>'+
     '<p>“相同”包括两人都是伪人。“并非恰好”表示人数不等于所说的数字。“至少一个”允许两个都是。条件句只有前提为真、结论为假时才为假。</p></details>'+
-    '<p>每日谜题在北京时间零点更新，单独存档，当天交卷后可复盘。快捷键　1–5 询问　M 标记　N 笔录　Esc 返回</p>',
-    [['车站',station],[daily?'经典值班':'每日谜题',switchMode],...(daily?[]:[['重新值班',restart]]),['明白了',null,true]]);
+    '<p>推理草稿可写下三组不同的假设。点格子切换未定、人类、伪人。点证词只会高亮它涉及的人，草稿不判断真假。</p>'+
+    '<p>每日谜题在北京时间零点更新，单独存档，当天交卷后可复盘。快捷键　1–5 询问　M 标记　N 笔录　D 草稿　Esc 返回</p>',
+    [['车站',station],['夜班实训',()=>{location.href='index.html#school'},false,'openSchool'],[daily?'经典值班':'每日谜题',switchMode],...(daily?[]:[['重新值班',restart]]),['明白了',null,true]]);
 }
 function restart(){
   if(daily)return;
@@ -228,11 +229,27 @@ function checkedNote(expand){
     (errors.length?'<p class="bad">'+errors.map(i=>number(i)+' 号').join('、')+'的证词与当时的标记冲突。</p>':'<p class="good">当时的名单与五条证词全部吻合。</p>')+
     '<p>改动标记后，这份结果不会更新。</p></details>';
 }
+function notebookDraft(){
+  if(!canPlay())return;
+  const statements=seats.map(i=>{
+    if(!(state.seen&(1<<i)))return null;
+    const c=current().clues[i];
+    const cited=c.kind==='self'?1<<c.other:c.kind==='if'?(1<<c.from)|(1<<c.to):c.targets||0;
+    return {words:describe(c),scope:(1<<i)|cited};
+  });
+  RailNotes.open({root:$sheet,modal,names:seats.map(i=>person(i)[0]),statements,limit:quota(),
+    scan:state.scan?.level===state.level?scanText():'',initial:state.draft,canEdit:canPlay,back:notes,
+    save:d=>{state.draft=d;save()},apply:mask=>{
+      if(!canPlay()||count(mask)!==quota())return;
+      state.marked=mask;render();notes();
+    }});
+}
 function notes(expand=false){
   if(!canPlay())return;
   const {seen,marked,scan}=state,full=count(marked)===quota();
   const available=state.checks[state.level]===null;
-  let html='<div class="tag">标记 '+count(marked)+' / '+quota()+'　·　重读免费</div>';
+  let html='<div class="padTop"><div class="tag">标记 '+count(marked)+' / '+quota()+'　·　重读免费</div>'+
+    '<button id="draft">'+(RailNotes.filled(state.draft)?'继续草稿':'推理草稿')+' ›</button></div>';
   html+='<p class="cost">人类说真话，伪人说假话。点姓名可重看闲谈，仅供参考。</p>';
   for(const i of seats){
     const asked=seen & (1<<i),active=marked & (1<<i);
@@ -247,6 +264,7 @@ function notes(expand=false){
   if(!scan)controls.push([icon('thermo')+'双人测温',pairScan,false,'thermometer']);
   if(full)controls.push(['隔离',submit,true]);
   modal('询问笔录　/　'+number(state.level),html,controls);
+  $('draft').onclick=notebookDraft;
   $sheet.querySelectorAll('[data-seat]').forEach(btn=>btn.onclick=()=>{
     if(!canPlay())return;
     const j=+btn.dataset.seat;
@@ -310,7 +328,8 @@ function submit(){
     (state.seen===31?'':'<p class="bad">你还有 '+(5-count(state.seen))+' 名乘客没有询问。</p>'),
     [['再想想'],['确认隔离',()=>{
       if(!canPlay()||count(state.marked)!==quota())return;
-      state.history.push({marked:state.marked});state.phase='result';save();result(state.level);
+      state.history.push({marked:state.marked,draft:state.draft});delete state.draft;
+      state.phase='result';save();result(state.level);
     },true,'confirm']]);
 }
 
@@ -384,7 +403,8 @@ function result(level,again=false){
   if(level===2)new Image().src=(!mid()&&tally().every(Boolean)?'dawn':'night')+'.webp';
   const html='<div class="portraits">'+ids(answer).map(i=>
     '<div style="background-image:url(a'+(level+1)+'.webp);background-position:'+i*25+'% '+([0,10,11,13].includes(level*5+i)?75:32)+'%"><b>'+number(i)+' '+cast[level][i][0]+'</b></div>'
-  ).join('')+'</div><p>真正的伪人　<strong>'+names(answer,level)+'</strong></p><p>你的隔离名单　'+names(marked,level)+'</p>'+review(level,marked);
+  ).join('')+'</div><p>真正的伪人　<strong>'+names(answer,level)+'</strong></p><p>你的隔离名单　'+names(marked,level)+'</p>'+
+    RailNotes.archived(state.history[level].draft,cast[level].map(x=>x[0]))+review(level,marked);
   const controls=again?[['返回结局',()=>ending(false),true]]:[[level===2?'抵达终点':'下一节车厢 '+icon('arrow'),()=>{
     if(state.phase!=='result'||state.level!==level)return;
     if(level===2){state.phase='end';save();ending();return}
@@ -482,6 +502,7 @@ document.addEventListener('keydown',e=>{
   if(/^[1-5]$/.test(e.key))select(Number(e.key)-1);
   if(e.key.toLowerCase()==='m')flag(state.selected);
   if(e.key.toLowerCase()==='n')notes();
+  if(e.key.toLowerCase()==='d')notebookDraft();
 });
 window.addEventListener('storage',e=>{if(e.key===key)sync()});
 window.addEventListener('pageshow',e=>{if(e.persisted)sync()});

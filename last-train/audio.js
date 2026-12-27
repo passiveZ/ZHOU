@@ -7,7 +7,7 @@ const Soundscape=(()=>{
  try{Object.assign(mix,JSON.parse(localStorage.getItem(key)))}catch{}
  const tracks={};
  const levels={station:[.18,1],cabin:[.55,.95],moving:[1,.33],silent:[0,0]};
- const atStation=['patrol','patrolEnd','patrolRun','home','claim','claim0','claim1','claim2','claim3','claim4','journey','archive','zero','zeroEnd','story','storyEnd','party','partyEnd','secret','duo','duoPlay','duoEnd'];
+ const atStation=['patrol','patrolEnd','patrolRun','school','schoolEnd','home','claim','claim0','claim1','claim2','claim3','claim4','journey','archive','zero','zeroEnd','story','storyEnd','party','partyEnd','secret','duo','duoPlay','duoEnd'];
  const lines=[
    '各位旅客，这是今晚最后一趟车。请看一看，你身边的人。',
    '请出示车票，依次接受查验。请勿遮挡面部。',

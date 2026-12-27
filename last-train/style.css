@@ -217,3 +217,45 @@ button.endrow span:last-child{color:var(--muted);font-size:14px}
   .watch small{font-size:10px}
   .buttons button{min-height:40px}
 }
+
+/* Three manual lines for trying a branch. */
+.padTop,.padHow,.padToolbar{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#draft,.padToolbar button{min-height:40px;padding:6px 12px;font-size:14px}
+#draft{background:#263129;color:var(--gold);border-color:#776447;white-space:nowrap}
+.padBox{background:linear-gradient(132deg,#1a2826,#12201f);border:1px solid #52615b;padding:13px;border-radius:4px}
+.padHow,.padCount,.padRefs p{font-size:14px;line-height:1.55;color:#c0d2c7}
+.padHow b{color:var(--gold)}
+.padCount{margin-top:10px}
+.padGrid{margin:9px 0}
+.padHead,.padLane{display:grid;grid-template-columns:.8fr repeat(5,minmax(0,1fr));gap:5px;text-align:center;position:relative;margin-bottom:5px}
+.padHead{align-items:end;font-size:13px;color:#d2d9ce}
+.padHead>div{white-space:nowrap;padding:4px 0}
+.padHead b{font:600 13px monospace;display:block;color:var(--muted)}
+.padHead .linked,.padHead .linked b{background:#dec398;color:#2e2317}
+.padLane>button,.padLane>span{padding:0;min-height:42px;background:#0d1616;color:#b6c3bf;border-radius:3px;display:grid;place-content:center;font-size:16px}
+.padLane .padTag{background:#22302c;color:#b6c3bf;font:bold 18px serif}
+.padLane.active .padTag{background:#d8c49f;color:#241c11}
+.padLane .m1{color:#bff4e2;background:#1d4038}
+.padLane .m2{color:#ffb8a9;background:#52261e}
+.padLane .linked{border-color:#d4ae7b}
+.padLane>button:hover{border-color:var(--paper)}
+.padLane.struck:after{content:"";height:2px;background:#ec927b;position:absolute;left:16%;right:0;top:50%;pointer-events:none;transform:rotate(-2deg)}
+.padToolbar button{flex:1;padding:5px 2px;min-height:38px}
+.padRefs{display:grid;gap:5px;margin-top:10px}
+.padRefs p{margin:4px 0}
+.padRefs button{display:flex;justify-content:flex-start;gap:12px;text-align:left;font-size:15px;line-height:1.55;font-weight:400;padding:8px 12px}
+.padRefs b{color:var(--mint);font:600 14px monospace}
+.padRefs button[aria-pressed=true]{border-color:#d4ae7b;background:#332b22;color:#f2dec4}
+@media(max-width:490px){
+ .padBox{padding:8px}
+ .padTop .tag{font-size:13px;letter-spacing:0}
+ #draft,.padToolbar button,.padHow,.padRefs p,.padCount{font-size:12px;letter-spacing:0}
+ #draft{padding:4px 8px}
+ .padHead,.padLane{gap:3px}
+ .padHead{font-size:12px}
+ .padRefs button{font-size:14px;gap:8px;padding:6px 8px;min-height:42px}
+ .padLane>button,.padLane>span{min-height:38px}
+}
+@media(min-height:740px){
+ .padBox{position:sticky;top:-1px;box-shadow:0 7px 10px #06110e75;z-index:1}
+}

@@ -1,0 +1,111 @@
+/* Driver training car */
+.scWrap{width:min(100%,1050px);margin:auto}
+.scPoster,.scPass{border:1px solid #645640;position:relative;padding:clamp(19px,4vw,48px);background:linear-gradient(90deg,#080f0ff5,#0b171880 60%,#0b141412),url(dispatch.webp) center 49%/cover}
+.scPoster h1{font-size:clamp(38px,5vw,65px);letter-spacing:6px;margin:4px 0 10px}
+.scPoster p,.scPass p{color:#f0e1c9}
+.scPoster .actions{max-width:350px}
+.scWrap .scBar{margin:22px 0 12px}
+.scBar h3{font-size:22px}
+.scList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.scList button,.scAnswers button{display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:14px;border-left:3px solid #617b70;min-height:78px}
+.scList button>i,.scAnswers i{font:600 16px monospace;color:var(--gold)}
+.scList small{display:block;font-size:13px;margin-top:4px;font-weight:400}
+.scList b{font:700 18px/1.4 var(--title)}
+.scList .scResume{border-color:var(--gold);background:#2f291f}
+.scStars{font:16px monospace;color:var(--gold);margin-left:auto;white-space:nowrap}
+.scStars i{font-style:normal;color:#638077}
+.scLinks>*{flex:1;white-space:nowrap}
+.scLesson .bar button{flex-shrink:0}
+.scMeter{display:flex;gap:4px;align-items:center;margin:10px 0 22px}
+.scMeter span{font:13px monospace;color:var(--mint);white-space:nowrap;margin-right:6px}
+.scMeter i{height:5px;background:#364642;flex:1}
+.scMeter .yes{background:#79b7a3}
+.scMeter .no{background:#c75243}
+.scMeter .here{background:#f3cd84}
+.scColumns{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:clamp(20px,3.6vw,50px)}
+.scPath,.scSeats{display:flex;gap:6px;margin:0 0 8px}
+.scPath{flex-wrap:wrap;align-items:center}
+.scPath span{font-size:14px;padding:4px 10px;color:var(--gold);border:1px solid #796445;background:#251f19}
+.scPath .normal{color:var(--soft);background:none;border-color:var(--line)}
+.scSeat{flex:1;min-width:0;overflow:hidden;border:1px solid #3e5350;font-weight:600;color:#acbfb9;text-align:center;background:#17201f}
+.scSeat .frame{height:clamp(96px,20svh,200px);display:flex;align-items:center}
+.scSeat .frame img{flex:none}
+.scSeat .frame b{font:700 16px/1.3 monospace;text-shadow:0 0 4px #000}
+.scSeat .frame:after{background:linear-gradient(transparent 45%,#040606e0)}
+.scSeat>span{display:block;margin:3px 0}
+.scSeat{position:relative}
+.scSeat em{position:absolute;inset:0 auto auto 0;font:600 12px/1.55 system-ui;color:var(--gold);background:#291f13ed;letter-spacing:1px;padding:0 5px}
+.scKeys{display:block;margin-top:9px}
+@media(pointer:coarse){.scKeys{display:none}}
+.scSeat.k1{background:#1d4338;color:#bdf3dd}
+.scSeat.k2{background:#703225;color:#ffdbd0}
+.scSeat.scFocus{outline:2px solid var(--gold);outline-offset:1px}
+.scQuestion{background:linear-gradient(120deg,#e9dbbc,#ceb991);box-shadow:inset 0 0 0 5px #dec8a6,inset 0 0 0 6px #897047;padding:17px 20px;color:#2e251c;margin:14px 0}
+.scQuestion div{font:600 14px/1.5 system-ui;color:#7f3c24}
+.scQuestion h3{font-size:clamp(18px,2vw,23px);margin:6px 0}
+.scPrompt{margin-bottom:9px}
+.scAnswers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.scAnswers button{min-height:56px;font-size:17px}
+.scHint,.scRoll,.scReply{padding:18px;border:1px solid var(--line);background:#121c1b}
+.scHint{border-color:#526758;border-left:3px solid #89b8aa}
+.scWrap .scHint p,.scWrap .scRoll p,.scWrap .scReply p{margin:7px 0 0;color:#c3d1c7}
+.scHint b{color:var(--mint);font:700 20px var(--title)}
+.scRoll{margin-top:18px}
+.scRoll h3,.scReply h3{margin:4px 0;font-size:21px}
+.scRoll b{font:bold 14px monospace;color:var(--mint);margin-right:9px}
+.scWrap .scRoll p{border-top:1px dotted #40514c;padding-top:10px;font-size:15px}
+.scWrap .scRoll .active{color:var(--gold)}
+.scPast,.scNext{width:100%;margin-top:15px}
+.scPossible{border-top:1px solid #34443f;margin-top:9px;padding:8px 0;border-bottom:0;font-size:14px}
+.scPossible div{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.scPossible span{font:600 14px monospace}
+.scSummary{max-width:675px}
+.scPass{background-image:linear-gradient(90deg,#070b0dfe 2%,#0d191971 92%),url(cabin.webp)}
+.scPass h2{margin:4px 0 12px}
+.scPass .scStars{font-size:32px}
+@media(max-width:980px){
+ .scList{gap:7px}
+ .scList button{padding:9px;gap:8px}
+ .scList b{font-size:16px}
+ .scList small{font-size:12px}
+}
+@media(max-width:800px){
+ .scList{grid-template-columns:1fr}
+ .scList button{padding:10px 15px;gap:16px;min-height:60px}
+ .scList b{font-size:18px}
+ .scList small{display:inline-block;margin:3px 0 0 18px;font-size:14px}
+ .scColumns{grid-template-columns:1fr;gap:14px}
+ .scSeat .frame{height:clamp(100px,27vw,170px)}
+}
+@media(max-width:540px){
+ .scPoster .actions,.scLinks{gap:7px}
+ .scPoster .actions>*,.scLinks>*{padding:5px 9px;font-size:14px}
+ .scList small{display:block;margin:3px 0 0;font-size:13px}
+ .scList b{font-size:17px}
+ .scWrap .scBar{margin:18px 0 9px}
+ .scBar h3{font-size:19px}
+ .scLesson .bar h2{font-size:20px}
+ .scLesson .bar button{font-size:14px;min-height:40px;padding:5px 10px}
+ .scMeter{margin:9px 0 14px;gap:3px}
+ .scPath{gap:5px}
+ .scPath span{font-size:12px;padding:3px 6px}
+ .scSeat>span,.scSeat .frame b{font-size:14px}
+ .scQuestion{padding:13px 15px;margin:10px 0}
+ .scQuestion div{font-size:13px}
+ .scQuestion h3{font-size:17px;letter-spacing:.4px}
+ .scTrack>small{font-size:12px}
+ .scAnswers button{padding:6px 8px;font-size:15px;gap:8px;min-height:50px}
+ .scAnswers i{font-size:13px}
+ .scHint,.scRoll,.scReply{padding:12px}
+ .scReply h3,.scHint b{font-size:18px}
+ .scSummary .actions{gap:6px}
+ .scSummary .actions>*{padding:6px 9px;font-size:14px}
+}
+@media(max-width:355px){
+ .scLesson .bar h2{font-size:17px}
+ .scPoster .actions>*{font-size:13px;padding:4px}
+ .scList button{gap:8px;padding:9px}
+ .scSeat .frame{height:91px}
+ .scLinks>*{padding:6px;font-size:13px}
+ .scPath span{font-size:11px}
+}

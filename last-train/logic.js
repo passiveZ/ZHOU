@@ -219,7 +219,7 @@ const RailLogic=(()=>{
     }
     throw Error('候补题未通过校验');
   }
-  return {analyze,generate,random};
+  return {analyze,generate,random,relation};
 })();
 
 function puzzle(level,rng=Math.random){
