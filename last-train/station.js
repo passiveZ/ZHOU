@@ -70,7 +70,8 @@ function home(){
       <button data-do="mirror"><i>07</i><span><b>镜中来客</b><small>扮演伪人 · 借一张脸</small></span></button>
       <button data-do="party"><i>08</i><span><b>谁没车票</b><small>3–8 人同机 · 秘密投票</small></span></button>
 
-      <button class="deckLink" data-do="cards"><i>09</i><span><b>暗格牌局</b><small>五站调查 · 出牌取证，跟紧换座的人</small></span></button>
+      <button class="claimLink" data-do="claim"><i>新</i><span><b>第零站</b><small>失物招领 · 追查冒领者</small></span></button>
+      <button class="deckLink" data-do="cards"><i>09</i><span><b>暗格牌局</b><small>五站调查 · 出牌取证</small></span></button>
     </div>
     <div class="facts"><button data-do="archive">档案与隐藏关　→</button><span>异常 ${progress.found.length} / 15</span></div>
   </section>`);

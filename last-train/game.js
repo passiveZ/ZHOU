@@ -451,7 +451,7 @@ function ending(announce=true){
   modal(ep.title,'<img class="finalArt" alt="终点站" src="'+(score===3&&!mid()?'dawn':'night')+'.webp">'+
     '<div class="tag">'+modes+'　·　'+timeText()+'</div><p>正确 <strong>'+score+' / 3</strong>　·　最佳 '+best+' / 3　·　'+(state.scan?'已测温':'未测温')+'</p>'+
     ep.html+rows+(newDay?'<p>本期已完成。新一期谜题已开放。</p>':daily?'<p>本期已完成。下一期将在北京时间零点开放。</p>':''),
-    [['返回车站',station],[newDay?'今日谜题':daily?'经典值班':'再值一班',newDay?()=>location.reload():daily?switchMode:reset],['分享成绩',share,true,'share']],true);
+    [...(mid()?[['追查第零站',()=>{location.href='index.html#claim'},false,'enterClaim']]:[]),['返回车站',station],[newDay?'今日谜题':daily?'经典值班':'再值一班',newDay?()=>location.reload():daily?switchMode:reset],['分享成绩',share,true,'share']],true);
   $sheet.querySelectorAll('[data-review]').forEach(btn=>btn.onclick=()=>{
     if(!sync())result(+btn.dataset.review,true);
   });

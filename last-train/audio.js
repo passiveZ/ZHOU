@@ -7,7 +7,7 @@ const Soundscape=(()=>{
  try{Object.assign(mix,JSON.parse(localStorage.getItem(key)))}catch{}
  const tracks={};
  const levels={station:[.18,1],cabin:[.55,.95],moving:[1,.33],silent:[0,0]};
- const atStation=['patrol','patrolEnd','patrolRun','home','journey','archive','zero','zeroEnd','story','storyEnd','party','partyEnd','secret','duo','duoPlay','duoEnd'];
+ const atStation=['patrol','patrolEnd','patrolRun','home','claim','claim0','claim1','claim2','claim3','claim4','journey','archive','zero','zeroEnd','story','storyEnd','party','partyEnd','secret','duo','duoPlay','duoEnd'];
  const lines=[
    '各位旅客，这是今晚最后一趟车。请看一看，你身边的人。',
    '请出示车票，依次接受查验。请勿遮挡面部。',
@@ -20,14 +20,19 @@ const Soundscape=(()=>{
    '第一节车厢，请用广播里的人数核对计数，伪人一定说假话。',
    '第二节车厢，听到“我和某人”时，请把说话的人也算进去。',
    '第三节车厢，只有前提成立、结论却不成立，条件证词才是假话。',
-   '零点已到。下一站，时刻表上没有记载。'
+   '零点已到。下一站，时刻表上没有记载。',
+   '请认领你丢失的物品。每一批旅客中，都有一位冒领者。',
+   '第二批旅客，请到窗口。有人把十七年前的东西，留到了今晚。',
+   '最后六位旅客，请靠近柜台。钟声响起时，千万不要回头。',
+   '值班员，请把你的工牌，放进最后一个空抽屉。',
+   '信号已变红。那一年的末班车，已经停下来了。'
  ];
  const caption=document.createElement('div');
  caption.className='caption';
  caption.setAttribute('role','status');
  document.body.append(caption);
  let pa=null,captionTimer,spoken=new Set();
- const channel=()=>({home:0,check:1,watch:2,live:3,story:6,cabin:6,mirror:7,moving:0,car0:8,car1:9,car2:10,midnight:11})[place];
+ const channel=()=>({home:0,check:1,watch:2,live:3,story:6,cabin:6,mirror:7,moving:0,car0:8,car1:9,car2:10,midnight:11,claim0:12,claim1:13,claim2:14,claim3:15,claim4:16})[place];
  function clearSpeech(){
    if(pa){pa.pause();pa=null}
    caption.textContent='';clearTimeout(captionTimer);
@@ -37,7 +42,7 @@ const Soundscape=(()=>{
    clearSpeech();
    spoken.add(id);
    caption.textContent='广播　'+lines[id];
-   const showFor=[6800,6700,4200,5700,4500,2900,4700,6300,6650,7000,7750,5050][id];
+   const showFor=[6800,6700,4200,5700,4500,2900,4700,6300,6650,7000,7750,5050,7040,7860,7120,5960,6310][id];
    captionTimer=setTimeout(clearSpeech,showFor+800);
    if(mix.voice>0){
     pa=new Audio('ann'+id+'.mp3');
@@ -135,7 +140,7 @@ const Soundscape=(()=>{
  window.addEventListener('pagehide',stop);
  window.addEventListener('pageshow',resume);
  function radio(){
-   const labels=['末班车','请出示车票','监控室','夜班开始','东海岸','多出的乘客','同名者','镜子','计数证词','自指证词','条件证词','零点广播'];
+   const labels=['末班车','请出示车票','监控室','夜班开始','东海岸','多出的乘客','同名者','镜子','计数证词','自指证词','条件证词','零点广播','寄存处','第二批旅客','不要回头','空抽屉','红色信号'];
    popup('车站广播','<p>选择一条回放。播放会开启声音，广播音量沿用当前设置。</p><div class="ballot" id="program">'+labels.map((v,i)=>'<button data-n="'+i+'">'+v+'</button>').join('')+'</div><p id="subtitle"></p>',[['停止播放',clearSpeech]]);
    document.getElementById('program').onclick=e=>{
      if(!e.target.dataset.n)return;

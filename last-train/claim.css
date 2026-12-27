@@ -1,0 +1,273 @@
+/* The last branch of K731. Scope all rules to the station's lost property counter. */
+.menu .deckLink{grid-column:auto}
+.menu .deckLink:after{display:none!important}
+.menu .claimLink{border-color:#8b7050;border-left-color:#e9ba78;background:linear-gradient(100deg,#261f19fa,#191a18d6),url(vault.webp) center/cover}
+.clWrap{width:min(100%,1080px);margin:auto;--brass:#be995e;--cream:#ead7b2;--light:#fcdf9d;--wood:#1e1914}
+.clWrap :is(h1,h2){font-family:var(--title);letter-spacing:2px}
+.clWrap .tag{letter-spacing:1.2px}
+.clWrap button{touch-action:manipulation}
+.clHead>div:last-child,.clSub,.clShelfTop,.clInvite,.clJudge,.clList,.clScores button{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.clHead button{min-height:38px;font-size:14px;padding:6px 13px}
+.clHead .tag{margin-bottom:2px}
+.clHero{border:1px solid #796546;padding:clamp(24px,4vw,60px);min-height:365px;display:flex;flex-direction:column;justify-content:center;position:relative;isolation:isolate;background:linear-gradient(90deg,#080f10f7,#080e0ecf 26%,transparent 68%),url(vault.webp) center 51%/cover}
+.clHero>h1{display:flex;gap:14px;align-items:center;font-size:clamp(46px,6.5vw,90px);color:#f6ecd4;line-height:1.35;text-shadow:0 3px 20px #000;margin:5px 0}
+.clHero h1 span{writing-mode:vertical-rl;font-size:14px;color:#ff6e58;letter-spacing:1px;padding:5px 2px;border:2px solid;transform:rotate(5deg)}
+.clHero p{color:#e0e1d8;line-height:1.9}
+.clHero .actions button,.clSub .actions button{flex:initial}
+.clSub{border-bottom:1px solid #31433e;padding:16px 0;flex-wrap:wrap}
+.clSub .actions{margin:0}
+.clSub h3{margin-bottom:5px}
+.clInvite{margin-top:0;justify-content:flex-start}
+.clInvite button{margin-left:auto}
+.clCollection,.clShelf,.clObjects,.clCells,.clTraces{display:grid;gap:7px;grid-template-columns:repeat(var(--n,9),minmax(0,1fr))}
+.clCollection{margin-top:14px}
+.clObject{background-image:url(relics.webp);background-size:300% 300%;aspect-ratio:1;display:block;width:100%}
+:is(.clCollection,.clShelf,.clObjects,.clMemory) button{display:flex;flex-direction:column;gap:3px;background:#071618;padding:3px 3px 6px;font-weight:500;font-size:14px;border:1px solid #746044;min-height:0}
+:is(.clCollection,.clShelf,.clObjects,.clMemory) button:hover{border-color:var(--light);background:#1c302c}
+.clCollection .clSealed{opacity:1;color:#8f9a94;border-color:var(--line);background:#0e1716}
+.clSealed .clObject{filter:grayscale(1) brightness(.42)}
+.clCloseup{max-width:235px;margin:10px auto;border:1px solid #8d7444}
+.clMemory{display:grid;gap:7px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.clMemory b,.clShelf b{font:700 15px monospace;color:var(--gold);margin-right:3px}
+#clCopy,#clCode,.clDials select{display:block;width:100%;margin:9px 0 12px;padding:12px;font:16px/1.55 system-ui;background:#0b1111;color:var(--mint);border:1px solid #4d5d54;border-radius:3px}
+.clDials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+/* Place pins over the four real objects on the painted desk. */
+.clScene{display:grid;grid-template-columns:1.92fr 1fr;gap:18px;align-items:center}
+.clRoom{position:relative;aspect-ratio:1672/941;border:1px solid #7e6947;background:url(vault.webp) center/100% 100%;isolation:isolate}
+.clRoom:after{content:"";position:absolute;pointer-events:none;inset:48% auto auto 45.8%;width:4px;height:4px;margin:-2px;background:#ff7c68;border-radius:50%;box-shadow:0 0 15px 8px #d6201275;animation:clSignal 3s ease-in-out infinite}
+@keyframes clSignal{50%{opacity:.15}}
+.clPin{position:absolute;transform:translate(-50%,-50%);top:83%;border:1px solid #cba46e;background:#14100ce8;box-shadow:0 2px 7px #0009;padding:5px 13px;min-height:39px;font-size:14px;color:#ffe2b4;white-space:nowrap;letter-spacing:1px}
+.clPin:before{content:"";height:11px;border-left:1px solid #f3d68b;position:absolute;top:-12px;left:50%}
+.clPin:after{content:"";width:6px;height:6px;position:absolute;top:-16px;left:50%;background:#ffdc93;box-shadow:0 0 8px #ffba40;border-radius:50%;margin-left:-2.5px}
+.clPin:hover{background:#42351f;border-color:var(--light)}
+.clPin0{left:16%}.clPin1{left:50%}.clPin2{left:82.5%}.clClock{left:50%;top:28%;min-height:32px;font-size:13px}
+.clDone,.clPin.done,.clWork .done{color:var(--mint);border-color:#79b29f}
+.clStory p{font-size:15px;color:#e0dfd4;line-height:1.8}
+.clStory .clRadio,.clRadio{padding:7px 12px;border-left:2px solid var(--brass);color:var(--gold);background:#29231885;font-size:14px}
+.clWork{display:grid;gap:5px}
+.clWork button{justify-content:flex-start;gap:10px;min-height:40px;padding:7px 12px;font-size:14px}
+.clWork button span{color:var(--gold);font:600 14px monospace}
+.clWork button small{margin-left:auto;font-size:13px}
+.clWork button.done small{color:var(--mint)}
+.clShelfTop{margin:18px 0 10px}
+.clShelf{gap:10px}
+.clShelf button{flex-direction:row;gap:8px;justify-content:flex-start;padding:7px}
+.clShelf .clObject{width:49%;max-width:90px;flex:none}
+.clShelf b{display:block;text-align:left;letter-spacing:2px}
+.clShelf button>span{text-align:left}
+/* Brass and bakelite repair bench. */
+.clMachine{max-width:820px}
+.clHousing{padding:clamp(18px,4vw,40px);background:linear-gradient(112deg,#181f1d,#0b100f);border:1px solid #785f42;box-shadow:inset 0 0 0 5px #101411,inset 0 0 0 6px #43392b}
+.clHousing .clHow{color:var(--cream)}
+.clBench{margin:22px 0 14px;background:radial-gradient(ellipse at 50% 60%,#243129,#0b0e0e 92%);border-radius:4px;box-shadow:inset 0 2px 12px #000b;padding:25px 14px}
+.clFeedback{font-size:14px;color:var(--soft)}
+.clRecovered{padding:40px 5%;background:linear-gradient(0deg,#e5d3ad,#f3e6ca);border:1px solid #e6c889;box-shadow:3px 6px 13px #0008;position:relative;color:#392722;margin-top:18px}
+.clRecovered .tag{color:#864334}.clRecovered p{color:#61493c}.clRecovered h3{font-size:22px;margin-top:25px}
+.clRecovered button:not(.hot):not(.on){color:#e8ede4}
+.clTickets,.clCuts,.clCap{display:flex;align-items:center;justify-content:space-between}
+.clTickets{min-height:165px;gap:5px;max-width:630px;margin:auto}
+.clTickets button{background:linear-gradient(#ae4839 0 23%,#ead4a9 23% 76%,#d9ba85 76%);box-shadow:0 3px 10px #07040288;border:1px dashed #806044;padding:0;display:flex;flex-direction:column;flex:1;min-width:0;gap:0;min-height:135px;justify-content:space-between;border-radius:3px;color:#6c2d21;position:relative}
+.clTickets .picked{transform:translateY(-10px);outline:3px solid var(--mint)}
+.clTickets :is(small,em){font:700 14px/30px monospace;color:#fff1d9;letter-spacing:2px}
+.clTickets em{color:#5b321f;font-size:12px}
+.clCuts{width:100%;padding:0 4%}
+.clPunch{font:700 clamp(18px,2.35vw,28px)/1.3 system-ui,sans-serif}
+.clCap{color:var(--light);border:1px solid #9c8359;background:linear-gradient(90deg,#352817,#604b2d);padding:8px 5px;height:97px;border-radius:4px}
+.clLamp{margin:auto;display:flex;align-items:center;justify-content:center;gap:clamp(18px,6vw,54px)}
+.clLamp>div:last-child{text-align:center}
+.clPaper{display:grid;grid-template-columns:repeat(var(--n),1fr);width:min(340px,55%);border:7px solid #dec79c;box-shadow:0 0 0 1px #8d6946,0 3px 14px #0009}
+.clPaper span{display:grid;place-items:center;aspect-ratio:1;background:#e6d6b1;border:1px solid #c4ad87;position:relative}
+.clPaper .glass{background:#729387;border-color:#577568}
+.clPaper .dot:before,.clPaper .ring:after{content:"";width:62%;height:62%;position:absolute;border-radius:50%;border:2px solid #ae3522}
+.clPaper .dot:before{width:35%;height:35%;border:none;background:#fff8c3;box-shadow:0 0 9px #fff0a2}
+.clPaper .dot.ring:after{border:3px solid #0d453c}
+.clArrows{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:5px;margin-bottom:10px}
+.clArrows button{padding:0;font:600 24px/1 system-ui;width:48px;height:48px}
+.clArrows button:first-child{grid-column:2}.clArrows button:nth-child(2){grid-column:1}
+.clArrows button:nth-child(3){color:var(--gold)}
+.clArrows button:last-child{grid-column:2}
+.clTape,.clGauge,.clWave,.clWind{display:flex;align-items:center;justify-content:center;gap:12px}
+.clTape section{flex:1;max-width:220px;min-width:0;text-align:center;padding:16px 10px;background:#1f2622;border:1px solid #6e6655;border-radius:4px}
+.clTape .synced{background:#203f35;border-color:#87baa7}
+.clGauge small{display:block}
+.clReel{width:min(74px,40%);border-radius:50%;aspect-ratio:1;transform:rotate(var(--angle));border:4px double #332f28;background:radial-gradient(circle,#bd9053 7%,#413122 8% 15%,#dfccaa 16% 28%,transparent 29% 55%,#bea577 56%),repeating-conic-gradient(#10130e 0deg 48deg,#cbba9a 49deg 119deg);position:relative;box-shadow:0 4px 6px #0007}
+.clReel:after{content:"";position:absolute;width:4px;height:28%;left:49%;top:0;background:#b33a2a}
+.clWave{gap:2px;margin:26px 0 8px}
+.clWave span{position:relative;background:#0c1412;color:#a7b6a3;font:15px/2 monospace;flex:1}
+.clWave .peak:before{content:"▼";position:absolute;left:50%;top:-17px;transform:translateX(-50%);font-size:13px;line-height:1;color:#ffc479}
+.clWave .cursor{background:#91d6be;color:#132c24}
+.clNumbers{color:var(--cream);font-size:13px;margin:8px 0}
+.clWind{gap:6px}.clWind button{padding:6px;flex:1;font-size:15px}
+
+
+/* Separate your pencil marks from the reliable mechanical records. */
+.clRegister{display:grid;grid-template-columns:32% 1fr;gap:4%}
+.clRegister aside{position:sticky;top:18px;align-self:start;padding:20px;background:#e6d5b3;color:#342c22;box-shadow:inset 0 0 0 4px #d7c49b,inset 0 0 0 6px #92714f}
+.clRegister aside .tag,.clRegister aside small{color:#8c3b2d}
+.clRegister aside>div:not(.tag){padding:13px 0;border-bottom:1px dashed #9b815e}
+.clRegister aside>button{display:block;width:100%;margin:12px 0;text-align:left;color:#376157;background:transparent;border:1px dashed #376157;font-size:14px}
+.clRegister aside small{display:block;font-weight:bold;margin-bottom:4px}
+.clRegister aside>p{font-size:14px;color:#645137;margin:14px 0 0}
+.clRegister>section{min-width:0}
+.clSticky{position:sticky;top:0;z-index:4;background:#0c1111fa;box-shadow:0 5px 16px #0005;padding:3px 0 7px}
+.clObjects{margin-bottom:9px}
+.clObjects .clObject{width:100%;max-width:76px}
+.clObjects b{font:700 14px monospace;color:var(--gold)}
+.clObjects small{color:#d6ddd8;line-height:1.4;font-size:13px}
+.clTool,.clWitness>div:first-child,.clWitness>div>div{display:flex;align-items:center;gap:8px}
+.clTool button{padding:4px 12px;font-size:14px;min-height:38px;flex:1}
+.clTool .clRef{color:var(--gold);border-color:#806444}
+.clBrief p{margin:4px 0 8px;font-size:15px;color:#e6d5b3}
+.clBrief button{display:block;width:100%;margin:6px auto;min-height:50px;text-align:left;white-space:normal;line-height:1.55;font-size:14px;padding:8px 12px}
+.clBrief button span{display:block;color:var(--mint)}
+.clBrief button small{float:right;color:var(--gold)}
+.clLedger .clDesc{font-size:14px;margin:12px 0}
+.clWitness{border-top:1px solid var(--line);padding:9px 0 12px}
+.clWitness>div>div{justify-content:space-between;gap:12px;flex:1}
+.clWitness .frame,.clReveal .frame{width:70px;height:68px;align-items:center;justify-content:flex-start;display:flex;flex:none}
+.clWitness .frame img,.clReveal .frame img{flex:none;transform:translateY(10%)}
+.clWitness .frame b{font-size:13px;line-height:1.4;background:#051716e6;bottom:0}
+.clWitness .frame.mark b{background:#9f3029}
+.clWords{font-size:16px}
+.clWitness>div>div button{padding:5px 10px;min-height:35px;font-size:13px;white-space:nowrap}
+.clCells{margin-top:7px}
+.clCells button{padding:0;min-height:39px;color:#c6d3cc;font:600 15px monospace}
+.clCells .clYes{background:#285448;color:#c4ffed;border-color:#8adbc7;font-size:19px}
+.clCells .clNo{font-size:20px;background:#201916;color:#ed846f;border-color:#614136}
+.clCells .held{border-style:dashed;color:#98a29d;background:#0b0e0e}
+.clJudge{border-top:1px solid #665039;padding-top:15px;font-size:14px;color:var(--gold)}
+.clList{border-top:1px solid var(--line);padding:9px 0}
+.clList span{color:var(--gold)}
+.clReport,.clFinal{max-width:700px}
+.clReport>h2,.clFinal>h2{margin:6px 0 15px}
+.clReveal,.clReturn,.clTheory li{display:flex;gap:14px;align-items:center}
+.clReveal{background:#221a17;border-left:2px solid #a84935;padding:12px}
+.clReveal .frame{width:100px;height:110px}
+.clReveal p{color:#e2cdbd;margin:6px 0}
+.clReturn{border-top:1px solid var(--line);padding:6px 0}
+.clReturn>.clObject{width:49px}
+.clReturn>b{min-width:64px}
+.clReturn small{margin-left:auto}
+.clTheory{background:#131d1b;border:1px solid var(--line);margin:6px 0;padding:10px 12px}
+.clTheory summary{cursor:pointer;color:var(--gold)}
+.clTheory ol{padding:0;margin:8px 0}
+.clTheory li{border-top:1px dashed #3a4945;padding:6px 0;justify-content:space-between;font-size:14px;color:#d4ded7}
+.clTheory li b{white-space:nowrap}
+.clReport>h3,.clFinal>h3{margin:24px 0 10px}
+.clLast{padding:26px 18px;background:linear-gradient(0deg,#070e10f5,#07100fcc),url(vault.webp) center/cover;border:1px solid #706147}
+.clLast p{color:#e9e7dc}
+.clLast .clRadio{color:#fedba8}
+.clTraces{--n:3}
+.clTraces button{padding:9px 3px;flex-direction:column}
+.clTraces span{font-size:12px;color:var(--soft);font-weight:500}
+.clTraces b{font-size:15px}
+.clHorizon{display:block;width:100%;max-height:31svh;object-fit:cover;margin-bottom:16px}
+.clFinal>p{line-height:1.9;color:#d4dbd8}
+.clScores{display:grid;gap:6px}
+@media(max-width:1040px){
+ .clScene{display:block}
+ .clStory{margin:14px 0}
+ .clStory .tag{display:none}
+ .clStory .clRadio{margin-bottom:10px}
+ .clWork{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .clWork button{gap:5px;justify-content:center;flex-wrap:wrap;padding:7px}
+ .clWork button small{margin:0}
+ .clShelf button{flex-direction:column}
+ .clShelf .clObject{width:95%}
+ .clShelf b{display:inline}
+ .clRegister{grid-template-columns:33% 1fr;gap:18px}
+}
+@media(max-width:760px){
+ .clCollection{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .clCollection button,.clShelf button{font-size:13px}
+ .clHero{min-height:340px;background:linear-gradient(0deg,#060d0ff2 2%,#081012ae 44%,#04101430),url(vault.webp) center/cover;justify-content:flex-end}
+ .clHero h1 span{font-size:12px}
+ .clHero p{font-size:14px;line-height:1.65}
+ .clHero .tag{color:#c3ffe7;text-shadow:0 2px 4px #000}
+ .clSub h3{font-size:17px}
+ .clSub .actions{gap:7px}
+ .clShelf,.clCollection,.clObjects,.clCells{gap:4px}
+ .clShelfTop small{font-size:12px}
+ .clShelf button{padding:2px 2px 5px}
+ .clShelf b{display:block;text-align:center;width:100%;margin:0;font-size:13px}
+ .clShelf button>span{font-size:12px}
+ .clPin{min-height:35px;padding:4px 9px;font-size:12px}
+ .clClock{min-height:29px;top:33%}
+ .clStory p,.clStory .clRadio{font-size:14px;line-height:1.6}
+ .clStory .actions{margin-top:9px}
+ .clWork button{font-size:13px}
+ .clWork button small{font-size:11px}
+ .clWork button span{display:none}
+ .clRegister{display:block}
+ .clRegister aside{position:static;padding:14px;margin-bottom:11px}
+ .clRegister aside>div:not(.tag){padding:6px 0;font-size:14px}
+ .clRegister aside small{display:inline-block;margin-bottom:0;margin-right:9px}
+ .clRegister aside>p{font-size:13px;margin-top:9px}
+ .clRegister aside>button{margin:7px 0;padding:6px;min-height:38px}
+ .clHead button{padding:5px 9px;font-size:13px}
+ .clHead .tag{font-size:11px;letter-spacing:0}
+ .clTool button{font-size:13px;padding:3px;min-height:36px}
+ .clObjects .clObject{max-width:52px}
+ .clObjects small{font-size:12px}
+ .clWords{font-size:14px}
+ .clWitness .frame{width:57px;height:64px}
+ .clWitness>div>div button{font-size:12px;padding:4px 7px}
+ .clWitness>div>div{gap:7px}
+ .clJudge span{font-size:12px}
+ .clJudge button{font-size:14px;white-space:nowrap}
+ .clReturn{gap:6px;font-size:14px}
+ .clReturn .clObject{width:38px}
+ .clReturn b{min-width:48px}
+ .clReveal{gap:9px;padding:8px}
+ .clReveal .frame{width:82px;height:100px}
+ .clSub small{font-size:12px}
+ .clHousing .actions button{font-size:13px;padding:6px}
+ .clMachine .clBench{padding:18px 7px}
+ .clLamp{flex-direction:column;gap:12px}
+ .clPaper{width:min(88%,290px)}
+ .clArrows{gap:6px;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:1fr}
+ .clArrows button{min-height:44px;width:42px;height:auto;grid-column:auto!important}
+ .clArrows button:nth-child(2){order:-1}
+ .clTape{display:grid;gap:5px}
+ .clTape section{max-width:none;display:flex;align-items:center;gap:7px;padding:9px}
+ .clTape .clReel{width:43px}
+ .clWave{flex:1;margin:14px 0 0}
+ .clWave span{font-size:13px;min-width:18px}
+ .clNumbers{display:none}
+ .clGauge{gap:5px;flex-direction:column;min-width:54px}
+ .clGauge small{font-size:11px}
+ .clGauge b{font-size:14px}
+ .clWind{flex-direction:column;gap:4px}
+ .clWind button{font-size:13px;padding:7px 10px;min-height:38px}
+ .clTickets{gap:3px;min-height:130px}
+ .clTickets button{min-height:106px}
+ .clCap{height:80px;padding:4px 2px}
+ .clTickets :is(em,small){font-size:11px;letter-spacing:0;line-height:24px}
+ .clPunch{font-size:clamp(14px,4.2vw,22px)}
+ .clCuts{justify-content:space-between;padding:0 2%}
+ .clRecovered{padding:26px 13px}
+ .clRecovered h3{font-size:18px}
+}
+@media(max-width:370px){
+ .clHero{padding:17px}
+ .clActions,.clWork{gap:4px}
+ .clWork button{padding:5px 3px}
+ .clShelf button,.clObjects button{padding:1px 1px 4px}
+ .clShelf button>span,.clObjects small{font-size:11px}
+ .clPin{padding:4px 7px;min-height:30px}
+ .clTool{gap:4px}
+ .clPin:before{height:7px;top:-8px}
+ .clPin:after{top:-11px}
+ .clStory p{font-size:13px}
+ .clTape section{padding:7px}
+ .clHouse{padding:14px}
+ .clTape .clGauge{min-width:45px}
+ .clMachine .clBench{padding-inline:3px}
+ .clTool button{padding:4px}
+ .clSticky{position:static}
+ .clSub button{font-size:13px}
+ .clTape .clReel{width:37px}
+ .clWave span{min-width:15px}
+}
+@media(max-height:560px){.clSticky{position:static}.clRegister aside{position:static}}
+@media(prefers-reduced-motion:reduce){.clRoom:after{animation:none}}
