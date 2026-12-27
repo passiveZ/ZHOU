@@ -16,14 +16,18 @@ const Soundscape=(()=>{
    '终点站，东海岸到了。请下车。',
    '车上多了一个人。',
    '站台上有三个人，使用了同一个名字。',
-   '请不要照镜子。里面的那个人，跟你长得一样。'
+   '请不要照镜子。里面的那个人，跟你长得一样。',
+   '第一节车厢，请用广播里的人数核对计数，伪人一定说假话。',
+   '第二节车厢，听到“我和某人”时，请把说话的人也算进去。',
+   '第三节车厢，只有前提成立、结论却不成立，条件证词才是假话。',
+   '零点已到。下一站，时刻表上没有记载。'
  ];
  const caption=document.createElement('div');
  caption.className='caption';
  caption.setAttribute('role','status');
  document.body.append(caption);
  let pa=null,captionTimer,spoken=new Set();
- const channel=()=>({home:0,check:1,watch:2,live:3,story:6,cabin:6,mirror:7,moving:0})[place];
+ const channel=()=>({home:0,check:1,watch:2,live:3,story:6,cabin:6,mirror:7,moving:0,car0:8,car1:9,car2:10,midnight:11})[place];
  function clearSpeech(){
    if(pa){pa.pause();pa=null}
    caption.textContent='';clearTimeout(captionTimer);
@@ -33,19 +37,19 @@ const Soundscape=(()=>{
    clearSpeech();
    spoken.add(id);
    caption.textContent='广播　'+lines[id];
-   const showFor=[6800,6700,4200,5700,4500,2900,4700,6300][id];
+   const showFor=[6800,6700,4200,5700,4500,2900,4700,6300,6650,7000,7750,5050][id];
    captionTimer=setTimeout(clearSpeech,showFor+800);
    if(mix.voice>0){
     pa=new Audio('ann'+id+'.mp3');
     pa.volume=mix.voice/100;pa.play().catch(()=>{});
    }
  }
- function change(id){
+ function change(id,force=false){
    const before=channel();
    place=id;update();
-   if(before===channel())return;
+   if(!force&&before===channel())return;
    clearSpeech();
-   announce(channel());
+   announce(channel(),force);
  }
  function update(){
    if(pa)pa.volume=mix.voice/100;
@@ -131,7 +135,7 @@ const Soundscape=(()=>{
  window.addEventListener('pagehide',stop);
  window.addEventListener('pageshow',resume);
  function radio(){
-   const labels=['末班车','请出示车票','监控室','夜班开始','东海岸','多出的乘客','同名者','镜子'];
+   const labels=['末班车','请出示车票','监控室','夜班开始','东海岸','多出的乘客','同名者','镜子','计数证词','自指证词','条件证词','零点广播'];
    popup('车站广播','<p>选择一条回放。播放会开启声音，广播音量沿用当前设置。</p><div class="ballot" id="program">'+labels.map((v,i)=>'<button data-n="'+i+'">'+v+'</button>').join('')+'</div><p id="subtitle"></p>',[['停止播放',clearSpeech]]);
    document.getElementById('program').onclick=e=>{
      if(!e.target.dataset.n)return;
@@ -142,5 +146,5 @@ const Soundscape=(()=>{
    };
    document.getElementById('sheet').addEventListener('close',clearSpeech,{once:true});
  }
- return {cue,knock,settings,announce,place:change,radio,effect};
+ return {line:id=>lines[id],cue,knock,settings,announce,place:change,radio,effect};
 })();

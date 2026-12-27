@@ -125,3 +125,95 @@ footer{min-height:105px}
 .expertLink{color:var(--gold);text-decoration:none;font-size:14px}
 @media(max-width:540px){#route{left:48%}#route em{width:9px}.expertLink{font-size:12px}.brand{font-size:18px;gap:4px}}
 @media(max-width:350px){.expertLink{display:none}}
+
+/* Classic investigation: retain the CCTV HUD, ticket colours and touch controls. */
+.modeLink{color:var(--mint);text-decoration:none;font-weight:650;font-size:14px;border:1px solid #3c5c55;padding:6px 10px;border-radius:4px}
+.modeLink:hover,.modeLink:focus-visible{background:#233a34}
+.watch{display:flex;align-items:flex-end;flex-direction:column;gap:5px;font-variant-numeric:tabular-nums}
+.watch small{font:500 12px/1.45 system-ui;letter-spacing:1px;color:var(--paper);background:#080e0eab;padding:2px 7px;border-radius:3px}
+.watch.late #clock,.watch.late small{color:#ff9b86}
+#clock{font-size:1.13em}
+#dialogue{min-width:0}
+#sheet{overscroll-behavior:contain;scrollbar-color:#46645b #111a19}
+#sheet h3{font:700 19px/1.4 'Songti SC','Noto Serif CJK SC',serif;margin:16px 0 10px}
+#sheet h3 small{font:500 13px system-ui;color:var(--mint);margin-left:6px}
+#sheet summary{cursor:pointer;color:var(--mint);font-weight:600}
+#sheet summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#sheet .guide,#sheet .step{margin:8px 0;border:1px solid var(--line);border-radius:4px;background:#0e1716;padding:0 12px}
+.guide>summary,.step>summary{padding:12px 0;line-height:1.55;font-size:15px}
+.step>summary span{font:600 13px monospace;color:var(--gold);margin-right:10px}
+#sheet .step[open],#sheet .guide[open]{padding-bottom:12px;border-color:#50756a}
+.step[open]>summary,.guide[open]>summary{border-bottom:1px solid var(--line)}
+#sheet .step p,.step li,.step b{font-size:14px;line-height:1.74}
+.step ul{margin:6px 0 12px;padding-left:20px;color:var(--muted)}
+.step blockquote{margin:10px 0;font-size:16px;line-height:1.6;color:var(--gold)}
+.branch{border-left:2px solid #557b71;padding-left:8px}
+.branch .step{background:#111d1b}
+.mistake,.lost{border-left:2px solid var(--red);padding:1px 12px;background:#3d201b45;margin:12px 0}
+.mistake p{color:#f4b7a8}
+.lost p{color:#dccaba}
+.cost{font-size:14px}
+.testimony .num{align-self:flex-start;margin-top:5px}
+.testimony details>summary{font-size:14px;color:var(--muted);width:max-content;padding:2px 0}
+.testimony details p{font-size:14px;margin:4px 0 6px}
+.testimony>div{min-width:0}
+.testimony{padding:10px 0}
+.scanGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:20px 0}
+.scanGrid button{flex-direction:column;min-height:76px;padding:7px 0;font-size:14px}
+.scanGrid button span{font:600 16px monospace;color:var(--mint)}
+.scanGrid button[aria-pressed="true"]{background:#193c33;border-color:var(--mint);box-shadow:inset 0 -3px var(--mint)}
+#sheet .scanNote{font-size:14px;padding:6px 12px;background:#221f18;border-left:2px solid var(--gold)}
+button.endrow{width:100%;font-size:15px;min-height:48px;margin:6px 0;padding:10px 14px}
+button.endrow span:last-child{color:var(--muted);font-size:14px}
+#record{display:block;width:100%;background:#090f0f;color:var(--paper);line-height:1.65;font-size:16px;resize:vertical;border:1px solid var(--line);padding:12px;border-radius:4px;overflow-wrap:anywhere}
+#copyStatus{color:var(--mint)}
+#notebook{border-color:#507067}
+.caption{top:90px;bottom:auto;border-radius:2px}
+@media(max-width:950px){
+  .brand span{display:none}
+  #route{left:44%}
+}
+@media(max-width:760px),(max-height:510px) and (orientation:landscape){
+  .modeLink{font-size:13px;padding:7px}
+  #route{left:46%}
+  .caption{top:60px}
+  .hud{align-items:flex-start}
+  #sheet .step,#sheet .guide{padding-left:9px;padding-right:9px}
+  .branch{padding-left:5px}
+  #sheet .row{padding:8px 0}
+  #sheet .tag{letter-spacing:1px}
+}
+@media(max-width:575px){
+  .expertLink{display:none}
+  #route{position:static;transform:none}
+  header{padding-inline:3%}
+  #route em{width:10px}
+  .watch small{font-size:11px;letter-spacing:0}
+  .scanGrid{gap:4px}
+  .scanGrid button{font-size:13px}
+  .tag{letter-spacing:1px}
+  .actions{margin-top:16px}
+}
+@media(max-width:365px){
+  .brand svg{display:none}
+  .modeLink{font-size:12px;padding:6px 4px}
+  nav{gap:3px}
+  #route span{height:22px;width:22px;font-size:11px}
+  #route em{width:6px}
+  .tag,.status{font-size:12px}
+  .buttons button{gap:5px;padding:0 5px}
+  .scanGrid button{font-size:12px}
+  #sheet{padding:16px 12px}
+  .testimony button{font-size:13px}
+  .actions button{padding:0 6px}
+  #sheet summary{font-size:14px}
+  .branch{padding-left:2px}
+  h1{font-size:18px}
+  #sheet .step{padding-left:6px;padding-right:6px}
+}
+@media(max-height:510px) and (orientation:landscape){
+  .modeLink{font-size:12px;padding:5px}
+  .caption{top:50px}
+  .watch small{font-size:10px}
+  .buttons button{min-height:40px}
+}

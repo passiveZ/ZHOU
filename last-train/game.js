@@ -1,32 +1,124 @@
 "use strict";
+(()=>{
 const $ = id=>document.getElementById(id);
 const icon = id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
 const $sheet=$('sheet');
-let state,timer;
-const key='last-train-v1';
+const ASK=45, SCAN=90, BUDGET=13*60;
+const daily=new URLSearchParams(location.search).get('daily')==='1';
+// Lock the issue at departure so crossing a real midnight cannot swap a puzzle.
+const today=()=>new Date(Date.now()+8*3600000).toISOString().slice(0,10);
+const day=today();
+const key=daily?'night-express-classic-day-'+day:'last-train-v1';
+const bestKey='last-train-v1-best';
+const modes=daily?'每日谜题 · '+day:'经典值班';
+const modeLink=daily?'classic.html':'classic.html?daily=1';
+const capacity=level=>level===0?1:2;
+const ids=m=>seats.filter(i=>m & (1<<i));
+const labels=m=>ids(m).map(i=>number(i)+' 号').join('、');
+const maskOK=m=>Number.isInteger(m)&&m>=0&&m<=31;
+let state,timer,lastSave=null,volatile=false;
+function buildRounds(seed){
+  const rng=RailLogic.random(seed);
+  const rounds=[0,1,2].map(i=>puzzle(i,rng));
+  for(const [level,r] of rounds.entries()){
+    r.talk=seats.map(i=>talkChoice(level,Boolean(r.answer & (1<<i)),rng));
+  }
+  return rounds;
+}
 function newShift(){
-  return {level:0,rounds:[0,1,2].map(puzzle),seen:0,marked:0,selected:-1,scan:null,history:[],phase:'play'};
+  const seed=daily?Number(day.replaceAll('-','')):Math.floor(Math.random()*4294967296);
+  return {version:3,seed,level:0,rounds:buildRounds(seed),seen:0,marked:0,selected:-1,
+    scan:null,checks:[null,null,null],elapsed:0,history:[],phase:'play',notice:false};
 }
 function restore(){
   try{
-    const s=JSON.parse(localStorage.getItem(key));
-    if(s && s.rounds.length===3 && s.rounds.every(r=>!conflicts(r.clues,r.answer).length) && cast[s.level]) return s;
-  }catch{}
-  return newShift();
+    lastSave=localStorage.getItem(key);
+    const s=JSON.parse(lastSave);
+    if(!s)return newShift();
+    if(![0,1,2].includes(s.level)||!['play','result','end'].includes(s.phase)||
+       (s.phase==='end'&&s.level!==2)||![-1,...seats].includes(s.selected)||
+       !maskOK(s.seen)||!maskOK(s.marked)||count(s.marked)>capacity(s.level)||
+       !Array.isArray(s.history)||s.history.length!==s.level+Number(s.phase!=='play')||
+       !s.history.every((h,i)=>maskOK(h.marked)&&count(h.marked)===capacity(i)))return newShift();
+    if(!daily && !s.version && s.rounds?.length===3){
+      // Keep an old player's actual questions, progress and spent thermometer.
+      s.legacy=s.rounds.map(r=>r.clues);
+      s.seed=0;s.checks=[null,null,null];
+      s.elapsed=(5*s.level+count(s.seen))*ASK+(s.scan?SCAN:0);
+      if(s.scan)s.scan={level:s.scan.level,legacy:true};
+      s.version=3;s.notice=false;
+    }
+    if(s.version!==3||!Number.isSafeInteger(s.seed)||
+       (daily&&(s.seed!==Number(day.replaceAll('-',''))||s.legacy))||
+       !Number.isSafeInteger(s.elapsed)||s.elapsed<0||!Array.isArray(s.checks)||s.checks.length!==3||
+       !s.checks.every((m,i)=>m===null||(maskOK(m)&&count(m)===capacity(i)))||
+       (s.scan&&(![0,1,2].includes(s.scan.level)||(!s.scan.legacy&&(!maskOK(s.scan.pair)||count(s.scan.pair)!==2)))))return newShift();
+    if(s.legacy){
+      if(s.legacy.length!==3)return newShift();
+      s.rounds=s.legacy.map((clues,i)=>{
+        if(clues.length!==5||!clues.every(c=>maskOK(c.targets)&&[1,2].includes(c.n)&&typeof c.yes==='boolean'&&!c.kind))throw Error();
+        const valid=masks(capacity(i)).filter(m=>!conflicts(clues,m).length);
+        if(valid.length!==1)throw Error();
+        return {clues,answer:valid[0]};
+      });
+    }else s.rounds=buildRounds(s.seed);
+    return s;
+  }catch{return newShift()}
 }
-function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{}}
+function save(){
+  if(volatile)return;
+  try{
+    // Store the seed and decisions only. A refresh cannot reset a spent check.
+    const {rounds,...progress}=state;
+    const data=JSON.stringify(progress);
+    localStorage.setItem(key,data);lastSave=data;
+  }catch{
+    volatile=true;
+    toast('无法保存进度，本次值班只在当前页面有效');
+  }
+}
+function sync(){
+  if(volatile)return false;
+  try{if(localStorage.getItem(key)===lastSave)return false}catch{return false}
+  if($sheet.open)$sheet.close();
+  state=restore();showState();
+  toast('已同步另一页面的值班记录');
+  return true;
+}
 const current=()=>state.rounds[state.level];
-const quota=()=>count(current().answer);
+const quota=()=>capacity(state.level);
 const person=i=>cast[state.level][i];
-const names=m=>seats.filter(i=>m & (1<<i)).map(i=>number(i)+' '+person(i)[0]).join('、');
-const scanned=i=>state.scan && state.scan.level===state.level && state.scan.seat===i;
-function reading(i){return current().answer & (1<<i)?'<b class="bad">17.3°C · 伪人</b>':'<b class="good">36.6°C · 人类</b>'}
+const names=(m,level=state.level)=>ids(m).map(i=>number(i)+' '+cast[level][i][0]).join('、');
+const chat=i=>current().talk?carriageTalk[state.level][i][current().talk[i]]:person(i)[2];
+const mid=()=>state.elapsed>=BUDGET;
+const canPlay=()=>!sync()&&state.phase==='play';
+const effect=(hz=340,duration=.07,end=70)=>Soundscape.cue(hz,end,duration);
 function toast(msg){
   clearTimeout(timer);$('toast').textContent=msg;
-  timer=setTimeout(()=>$('toast').textContent='',2500);
+  timer=setTimeout(()=>$('toast').textContent='',3000);
 }
-Soundscape.place('moving');
-const effect=(hz=340,duration=.07,end=70)=>Soundscape.cue(hz,end,duration);
+function timeText(){
+  return new Date(((24*3600-BUDGET+state.elapsed)%86400)*1000).toISOString().slice(11,19);
+}
+function updateClock(){
+  const left=BUDGET-state.elapsed;
+  $('clock').textContent=timeText();
+  $('clock').parentElement.classList.toggle('late',left<=135);
+  $('pressure').textContent=mid()?'第零站 · 询问 +45 秒':(left<=135?'余 '+left+' 秒 · ':'零点前 · ')+'询问 +45 秒';
+}
+function spend(seconds){
+  const before=mid();
+  state.elapsed+=seconds;
+  if(!before&&mid())state.notice=true;
+}
+function midnight(next){
+  if(!state.notice)return next?.();
+  Soundscape.announce(11,true);
+  modal('零点广播','<div class="tag">K731　/　'+timeText()+'</div><p>「'+Soundscape.line(11)+'」</p>'+
+    '<p>路线图的起点前亮起一盏灯，灯下多出两个字，<strong>零站</strong>。你听见一群人在空站台上念你的名字。</p>'+
+    '<p>已进入特殊结局路线。座位与证词保持不变，你仍能完成隔离。</p>',
+    [[next?'查看联测结果':'继续调查',()=>{state.notice=false;save();next?.()},true]],true);
+}
 function viewSeat(i,instant=false){
   const v=$('viewport');
   v.scrollTo({left:v.scrollWidth*((i+.5)/5)-v.clientWidth/2,behavior:instant||matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
@@ -37,13 +129,14 @@ function fit(){
   viewSeat(state.selected===-1?2:state.selected,true);
 }
 function select(i){
-  if(state.phase!=='play')return;
-  effect();
+  if(!canPlay()||!seats.includes(i))return;
+  effect();spend(ASK);
   state.selected=i;state.seen|=1<<i;
-  render();viewSeat(i);
+  render();viewSeat(i);midnight();
 }
 function flag(i){
-  if(i<0)return toast('请先选择一名乘客');
+  if(!canPlay())return;
+  if(!seats.includes(i))return toast('请先选择一名乘客');
   if(!(state.marked & (1<<i)) && count(state.marked)>=quota())return toast('标记已满，请先取消其他标记');
   state.marked^=1<<i;effect(180,.16);render();
 }
@@ -67,14 +160,14 @@ function render(){
   }
   let tag,title,sub;
   if(i===-1){
-    tag='调度广播　/　第 '+number(level)+' 车厢';
+    tag=(daily?'每日 · '+day:'调度广播')+'　/　车厢 '+number(level);
     title='五名乘客中，藏着 <strong>'+quota()+' 名伪人</strong>。';
-    sub=['点击乘客询问。人类只说真话，伪人只说假话。','列车驶入了封闭隧道。身份不同，表示一人一伪。','前方没有站台。“并非恰好”表示人数不等于所说的数字。'][level];
+    sub=state.legacy?'旧班次续查。人类说真话，伪人说假话。':level===0?'点击乘客询问。人类说真话，伪人说假话，整节人数以广播为准。':Soundscape.line(8+level);
   }else{
-    const [name,job,line]=person(i);
-    tag=number(i)+'　'+name+' · '+job+(scanned(i)?'　'+reading(i):'');
+    const [name,job]=person(i);
+    tag=number(i)+'　'+name+' · '+job+(daily?'　/　每日':'');
     title='「'+describe(current().clues[i])+'」';
-    sub='闲谈 · '+line;
+    sub='闲谈 · '+chat(i);
   }
   $('dialogue').innerHTML='<div class="tag">'+icon('wave')+tag+'</div><h1>'+title+'</h1><p>'+sub+'</p>';
   $('seen').innerHTML='已询问　<b>'+count(seen)+' / 5</b>';
@@ -82,108 +175,301 @@ function render(){
   $('flag').lastElementChild.textContent=i>=0 && marked & (1<<i)?'取消':'标记';
   $('flag').disabled=i<0;
   $('submit').disabled=count(marked)!==quota();
-  $('notebook').title='汇总证词、测温和推演';
+  $('notebook').title='免费重读 · 双人测温 · 推演';
   updateClock();
-}
-function updateClock(){
-  const seconds=(47+state.level*4)*60+Math.min(239,Math.floor(performance.now()/1000));
-  $('clock').textContent=new Date((23*3600+seconds)*1000).toISOString().slice(11,19);
 }
 function modal(title,html,controls,locked=false){
   $('toast').textContent='';
   $sheet.innerHTML='<h2 id="heading">'+title+'</h2>'+html+'<div class="actions"></div>';
   $sheet.oncancel=e=>{if(locked)e.preventDefault()};
-  $sheet.onclick=e=>{if(e.target=== $sheet&&!locked){
+  $sheet.onclick=e=>{if(e.target===$sheet&&!locked){
     const r=$sheet.getBoundingClientRect();
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$sheet.close();
   }};
-  controls.forEach(([text,action,red])=>{
-    const btn=document.createElement('button');btn.innerHTML=text;btn.className=red?'red':'';
-    btn.onclick=()=>{$sheet.close();if(action)action()};
+  controls.forEach(([text,action,red,id,disabled])=>{
+    const btn=document.createElement('button');
+    btn.innerHTML=text;btn.className=red?'red':'';
+    if(id)btn.id=id;
+    btn.disabled=Boolean(disabled);
+    btn.onclick=()=>{if(sync())return;$sheet.close();if(action)action()};
     $sheet.lastElementChild.append(btn);
   });
   if(!$sheet.open)$sheet.showModal();
   $sheet.scrollTop=0;
-  $sheet.querySelector('.actions button').focus({preventScroll:true});
+  $sheet.querySelector('.actions button:not(:disabled)')?.focus({preventScroll:true});
 }
 function station(){location.href='index.html'}
+function switchMode(){location.href=modeLink}
 function rules(){
-  modal('夜班列车员守则','<p>午夜前，检查三节车厢。第 01 节有 1 名伪人，其余两节各有 2 名。时间仅作氛围显示。</p><p><strong>人类说真话，伪人说假话。</strong>只有「」内的证词参与推理。身份相同指同为人类或同为伪人。</p><p>例如，01 号说「02 号是伪人。」如果 01 是人类，02 就是伪人。如果 01 是伪人，02 就是人类。</p><p>点击乘客询问，点「标记」选出伪人。打开笔录可核对证词，<strong>全程仅能测温一次</strong>。隔离后不得更改。</p><p>快捷键　1–5 询问　M 标记　N 笔录　Esc 返回</p>',[['车站',station],['重新值班',restart],['明白了',null,true]]);
+  modal('夜班列车员守则','<div class="tag">'+modes+'</div>'+
+    '<p>查完三节车厢。伪人人数依次为 <strong>1、2、2</strong>。只对「」内的正式证词应用真话规则。<strong>人类说真话，伪人说假话。</strong>谁都可能在闲谈时记错事情。</p>'+
+    '<p>23:47 发车。点乘客询问，每次前进 45 秒，重复询问也计时。翻笔录、思考、标记不耗时。到零点会驶向另一座终点站，仍可继续查案。</p>'+
+    '<p>笔录里可标记、推演、测温。每节车厢只有一次全量推演，测温全程一次，需同时选择两人，耗时 90 秒。确认隔离后名单锁定。</p>'+
+    '<details class="guide"><summary>怎样读懂证词</summary><p>01 号说「02 号是伪人。」如果 01 是人类，02 就是伪人。如果 01 是伪人，02 就是人类。</p>'+
+    '<p>“相同”包括两人都是伪人。“并非恰好”表示人数不等于所说的数字。“至少一个”允许两个都是。条件句只有前提为真、结论为假时才为假。</p></details>'+
+    '<p>每日谜题在北京时间零点更新，单独存档，当天交卷后可复盘。快捷键　1–5 询问　M 标记　N 笔录　Esc 返回</p>',
+    [['车站',station],[daily?'经典值班':'每日谜题',switchMode],...(daily?[]:[['重新值班',restart]]),['明白了',null,true]]);
 }
 function restart(){
-  modal('重新值班？','<p>本次记录将清空，所有身份和证词将重新生成。</p>',[['返回'],['重新开始',reset,true]]);
+  if(daily)return;
+  modal('重新值班？','<p>本次普通值班将清空，重新生成三节车厢。每日谜题进度保留。</p>',[['返回'],['重新开始',reset,true]]);
 }
 function reset(){
-  state=newShift();render();fit();
+  if(daily||sync())return;
+  state=newShift();showState();
 }
-function notes(check=false){
-  const {seen,marked}=state;
-  const full=count(marked)===quota();
-  const errors=check && full && seen===31?conflicts(current().clues,marked):[];
-  let html='<p>人类说真话，伪人说假话。已标记 '+count(marked)+' / '+quota()+' 名伪人。</p>';
+function checkedNote(expand){
+  const checked=state.checks[state.level];
+  if(checked===null)return '<p class="cost">问完五人、标满后可推演一次。整趟车仅能双人测温一次。</p>';
+  // Evaluate only the frozen, paid-for snapshot, never a new selection.
+  const errors=conflicts(current().clues,checked);
+  return '<details class="guide savedCheck" '+(expand?'open':'')+'><summary>推演已用 · 查看原名单</summary>'+
+    '<p>当时的标记　<strong>'+names(checked)+'</strong></p>'+
+    (errors.length?'<p class="bad">'+errors.map(i=>number(i)+' 号').join('、')+'的证词与当时的标记冲突。</p>':'<p class="good">当时的名单与五条证词全部吻合。</p>')+
+    '<p>改动标记后，这份结果不会更新。</p></details>';
+}
+function notes(expand=false){
+  if(!canPlay())return;
+  const {seen,marked,scan}=state,full=count(marked)===quota();
+  const available=state.checks[state.level]===null;
+  let html='<div class="tag">标记 '+count(marked)+' / '+quota()+'　·　重读免费</div>';
+  html+='<p class="cost">人类说真话，伪人说假话。点姓名可重看闲谈，仅供参考。</p>';
   for(const i of seats){
     const asked=seen & (1<<i),active=marked & (1<<i);
-    html+='<div class="row"><span class="num">'+number(i)+'</span><div><small>'+person(i)[0]+(scanned(i)?'　'+reading(i):'')+'</small>'+(asked?describe(current().clues[i]):'尚未询问')+'</div>';
-    if(asked && check && errors.includes(i))html+='<span class="bad">矛盾</span>';
-    html+='<button data-seat="'+i+'" '+(active?'class="bad"':!asked?'':full?'disabled':'')+'>'+(active?'撤销':asked?'标记':'询问')+'</button></div>';
+    html+='<div class="row testimony"><span class="num">'+number(i)+'</span><div>'+
+      (asked?'<details><summary>'+person(i)[0]+'</summary><p>闲谈 · '+chat(i)+'</p></details><span>'+describe(current().clues[i])+'</span>':
+        '<small>'+person(i)[0]+'</small>尚未询问')+'</div>'+
+      '<button data-seat="'+i+'" '+(active?'class="bad"':asked&&full?'disabled':'')+'>'+(active?'撤销':asked?'标记':'询问 +45秒')+'</button></div>';
   }
-  if(check)html+='<p>'+(!full?'请先标满 '+quota()+' 名伪人。':seen!==31?'先询问所有乘客再推演。':errors.length?'红字表示该证词与假设身份冲突。试着改变标记。':'<span class="good">所有证词都与假设身份吻合。</span>')+'</p>';
-  else html+='<p>推演可检查标记是否符合证词。测温剩余 '+(state.scan?0:1)+' 次。</p>';
-  const controls=[['返回'],['推演',()=>notes(true)]];
-  if(!state.scan)controls.push([icon('thermo')+'测温',scan]);
+  html+=checkedNote(expand);
+  if(scan)html+='<p class="scanNote">'+scanText()+'</p>';
+  const controls=[['返回'],['推演 '+(available?1:0)+'/1',askCheck,false,'check',!available||!full||seen!==31]];
+  if(!scan)controls.push([icon('thermo')+'双人测温',pairScan,false,'thermometer']);
   if(full)controls.push(['隔离',submit,true]);
   modal('询问笔录　/　'+number(state.level),html,controls);
   $sheet.querySelectorAll('[data-seat]').forEach(btn=>btn.onclick=()=>{
-    const i=+btn.dataset.seat;
-    if(!(seen & (1<<i)) && !(marked & (1<<i))){$sheet.close();select(i)}
-    else {flag(i);notes()}
+    if(!canPlay())return;
+    const j=+btn.dataset.seat;
+    if(!(seen & (1<<j)) && !(marked & (1<<j))){$sheet.close();select(j)}
+    else {
+      const y=$sheet.scrollTop;
+      flag(j);notes();$sheet.scrollTop=y;
+    }
   });
 }
-function scan(){
-  modal('红外测温','<p>伪人体温低于 20°C。选择一位乘客立即检测，<strong>整趟列车仅此一次。</strong></p>',[...seats.map(i=>[number(i)+' '+person(i)[0],()=>{
-    state.scan={level:state.level,seat:i};select(i);effect(900,.4,850);
-    modal('测温结果','<p>'+person(i)[0]+'　'+reading(i)+'</p>',[['查看笔录',notes],['返回车厢']]);
-  }]),['取消',notes]]);
+function readyToCheck(){
+  return canPlay()&&state.seen===31&&count(state.marked)===quota()&&state.checks[state.level]===null;
+}
+function askCheck(){
+  if(!readyToCheck())return;
+  modal('使用本节唯一一次推演？','<p>按 <strong>'+names(state.marked)+'</strong> 是伪人，核对全部证词。之后可以改标记，但无法再次推演。</p>',
+    [['返回笔录',notes],['确认推演',()=>{
+      if(!readyToCheck())return;
+      state.checks[state.level]=state.marked;save();notes(true);
+      $sheet.querySelector('.savedCheck').scrollIntoView({block:'nearest'});
+    },true,'useCheck']]);
+}
+function scanText(){
+  const {level,pair,legacy}=state.scan;
+  if(legacy)return '旧班次已使用测温仪。';
+  const hit=Boolean(state.rounds[level].answer&pair);
+  return '车厢 '+number(level)+' · '+labels(pair)+' 联测<br><strong>'+(hit?'两人中至少有一名伪人。':'两人中没有伪人。')+'</strong>';
+}
+function scanResult(){
+  modal('联测记录','<p>'+scanText()+'</p><p>仪器电量已耗尽，读数已存入笔录。</p>',[['查看笔录',notes],['返回车厢',null,true]]);
+}
+function pairScan(){
+  if(!canPlay()||state.scan)return;
+  let pair=0;
+  modal('双人测温','<p>选择两名不同的乘客。仪器只能判断两人中是否有伪人，无法区分是谁。<strong>全程一次，耗时 90 秒。</strong></p>'+
+    '<div class="scanGrid">'+seats.map(i=>'<button data-pair="'+i+'" aria-pressed="false"><span>'+number(i)+'</span>'+person(i)[0]+'</button>').join('')+'</div>'+
+    '<p id="pairStatus" role="status">已选 0 / 2</p>'+(!mid()&&state.elapsed+SCAN>=BUDGET?'<p class="bad">本次测温会跨过零点。</p>':''),
+    [['取消',notes],['联测 +90秒',()=>{
+      if(!canPlay()||state.scan||count(pair)!==2)return;
+      state.scan={level:state.level,pair};
+      spend(SCAN);render();effect(900,.4,850);midnight(scanResult);
+    },true,'takePair',true]]);
+  const buttons=[...$sheet.querySelectorAll('[data-pair]')];
+  for(const btn of buttons)btn.onclick=()=>{
+    const mask=1<<Number(btn.dataset.pair);
+    if(!(pair&mask)&&count(pair)>=2)return;
+    pair^=mask;
+    const full=count(pair)===2;
+    for(const b of buttons){
+      const active=Boolean(pair&(1<<Number(b.dataset.pair)));
+      b.setAttribute('aria-pressed',active);
+      b.disabled=!active&&full;
+    }
+    $('takePair').disabled=!full;
+    $('pairStatus').textContent='已选 '+count(pair)+' / 2　'+labels(pair);
+  };
 }
 function submit(){
-  if(count(state.marked)!==quota())return;
-  modal('确认隔离？','<p>即将带离 <strong>'+names(state.marked)+'</strong>。</p><p>确认后将封锁本节车厢，无法更改。</p>',[['再想想'],['确认隔离',()=>{
-    state.history.push({marked:state.marked});state.phase='result';save();result();
-  },true]]);
+  if(!canPlay()||count(state.marked)!==quota())return;
+  modal('确认隔离？','<p>即将带离 <strong>'+names(state.marked)+'</strong>。</p><p>确认后将封锁本节车厢，无法更改。</p>'+
+    (state.seen===31?'':'<p class="bad">你还有 '+(5-count(state.seen))+' 名乘客没有询问。</p>'),
+    [['再想想'],['确认隔离',()=>{
+      if(!canPlay()||count(state.marked)!==quota())return;
+      state.history.push({marked:state.marked});state.phase='result';save();result(state.level);
+    },true,'confirm']]);
 }
-function result(){
-  const {answer,clues}=current(),ok=answer===state.marked;
-  effect(ok?250:90,.9,ok?50:25);
-  let html='<div class="portraits">'+seats.filter(i=>answer & (1<<i)).map(i=>
-    '<div style="background-image:url(a'+(state.level+1)+'.webp);background-position:'+i*25+'% '+([0,10,11,13].includes(state.level*5+i)?75:32)+'%"><b>'+number(i)+' '+person(i)[0]+'</b></div>'
-  ).join('')+'</div><p>真正的伪人　<strong>'+names(answer)+'</strong></p><p>你的隔离名单　'+names(state.marked)+'</p>';
-  const errors=conflicts(clues,state.marked);
-  if(!ok){
-    const i=errors[0],fake=state.marked & (1<<i);
-    html+='<p class="bad">你把 '+number(i)+' 号当作'+(fake?'伪人，但按你的名单，这句话为真。':'人类，但按你的名单，这句话为假。')+'</p>';
+
+// Every branch below is the actual solver trace. Retain all nested contradictions,
+// including those that happen after the last unknown seat has been assigned.
+function facts(h,f){
+  return [h?labels(h)+' 是人类':'',f?labels(f)+' 是伪人':''].filter(Boolean).join('，');
+}
+function hintFor(c,quota){
+  if(c.kind==='count')return '广播确认本节有 '+quota+' 名伪人，这句话为'+(truth(c,masks(quota)[0])?'真，发言者必须是人类。':'假，发言者必须是伪人。');
+  if(c.kind==='self')return c.exact?'如果说话者是人类，另一人必须是伪人。如果说话者是伪人，要让“恰好一个”变假，另一人也得是伪人。':
+    '如果说话者是伪人，“至少一个”反而为真。因此说话者是人类，另一人是伪人。';
+  if(c.kind==='if')return '只有 '+number(c.from)+' 号是人类且 '+number(c.to)+' 号也是人类时，前提为真而结论为假。其余情况下整句话都为真。';
+  if(count(c.targets)===1)return '说话者为人类就按原话判断，为伪人就将原话反过来判断。';
+  if(count(c.targets)===2)return '比较两人的身份。说话者是伪人时，“相同”和“不同”要对调。';
+  return '数出这几人中的伪人。人数等于 '+c.n+' 时，“恰好”为真，“并非恰好”为假。';
+}
+function traceHTML(proof,clues,total,prefix=''){
+  return proof.steps.map((s,k)=>{
+    const key=prefix+(k+1);
+    let title,body;
+    if(s.type==='assume'){
+      const premise=number(s.i)+' 号是'+(s.fake?'伪人':'人类');
+      title='反证 · 假设 '+premise;
+      body='<p>暂时假设 '+premise+'。展开下面的分支，找出它在哪里与规则冲突。</p>'+
+        '<div class="branch">'+traceHTML(s.trial,clues,total,key+'.')+'</div>'+
+        '<p>这条分支出现矛盾，撤销它里面的临时判断，保留相反的结论。</p>';
+    }else if(s.type==='quota'){
+      title='核对广播人数';
+      body='<p>广播给出 '+total+' 名伪人、'+(5-total)+' 名人类。当前已推得 '+facts(s.h,s.f)+'。</p>'+
+        '<p>'+(s.contradiction?'人数已经超出广播给出的上限。':'其中一类已经满员，剩下的人只能属于另一类。')+'</p>';
+    }else{
+      const c=clues[s.i],known=facts(s.h&s.scope,s.f&s.scope);
+      title=number(s.i)+' 号的证词';
+      body='<blockquote>「'+describe(c)+'」</blockquote><p>'+hintFor(c,total)+'</p>';
+      if(known)body+='<p>代入已知身份，'+known+'。</p>';
+      if(s.contradiction){
+        if(((s.h|s.f)&s.scope)===s.scope){
+          const liar=s.f&(1<<s.i);
+          body+='<p>按这条分支，'+number(s.i)+' 号是'+(liar?'伪人，却说了真话。':'人类，却说了假话。')+'</p>';
+        }else body+='<p>无论怎样补齐这句话里其余人的身份，都无法让人类说真话、伪人说假话。</p>';
+      }else if(s.possible.length>1){
+        body+='<p>只看这条证词，以下搭配都可行，取它们一致的部分。</p><ul>'+
+          s.possible.map(m=>'<li>'+facts(s.scope^m,m)+'</li>').join('')+'</ul>';
+      }
+    }
+    body+=s.contradiction?'<b class="bad">出现矛盾，排除这一假设。</b>':'<b class="good">因此，'+facts(s.addH,s.addF)+'。</b>';
+    return '<details class="step"><summary><span>'+key+'</span>'+title+'</summary>'+body+'</details>';
+  }).join('');
+}
+function review(level,marked){
+  const {clues,answer}=state.rounds[level];
+  const proof=analyzePuzzle(clues,capacity(level),state.legacy?5:2);
+  const wrong=conflicts(clues,marked);
+  const depthLabel=['直接推理','一层反证','两层反证'][proof.depth]||proof.depth+' 层反证';
+  let html='<section class="review"><h3>推理复盘 <small>'+depthLabel+'</small></h3>';
+  if(wrong.length){
+    html+='<div class="mistake">'+wrong.map(i=>'<p>你把 '+number(i)+' 号当作'+(marked&(1<<i)?'伪人，但按你的名单，这句话为真。':'人类，但按你的名单，这句话为假。')+
+      '<br>「'+describe(clues[i])+'」</p>').join('')+'</div>';
   }
-  html+=seats.map(i=>'<div class="row"><span class="'+(answer & (1<<i)?'bad':'good')+'">'+number(i)+' '+(answer & (1<<i)?'假话':'真话')+'</span><div>'+describe(clues[i])+'</div></div>').join('');
-  modal(ok?'隔离成功':'伪人混入了人群',html,[[state.level===2?'抵达终点':'下一节车厢 '+icon('arrow'),()=>{
-    if(state.level===2){state.phase='end';save();ending();return}
-    Object.assign(state,{level:state.level+1,selected:-1,seen:0,marked:0,phase:'play'});
-    render();fit();effect(95,.8,45);
-  },true]],true);
+  html+='<p>从广播的 '+capacity(level)+' 名伪人出发。点开每一步，查看证词、假设和结论。</p>'+
+    traceHTML(proof,clues,capacity(level))+
+    '<details class="step"><summary>核对五条证词</summary>'+
+    seats.map(i=>'<div class="row"><span class="'+(answer & (1<<i)?'bad':'good')+'">'+number(i)+' '+(answer & (1<<i)?'假话':'真话')+'</span><div>'+describe(clues[i])+'</div></div>').join('')+
+    '</details></section>';
+  return html;
 }
-function ending(){
-  const score=state.history.filter((h,i)=>h.marked===state.rounds[i].answer).length;
+function result(level,again=false){
+  const {answer}=state.rounds[level],{marked}=state.history[level],ok=answer===marked;
+  if(!again)effect(ok?250:90,.9,ok?50:25);
+  if(level===2)new Image().src=(!mid()&&tally().every(Boolean)?'dawn':'night')+'.webp';
+  const html='<div class="portraits">'+ids(answer).map(i=>
+    '<div style="background-image:url(a'+(level+1)+'.webp);background-position:'+i*25+'% '+([0,10,11,13].includes(level*5+i)?75:32)+'%"><b>'+number(i)+' '+cast[level][i][0]+'</b></div>'
+  ).join('')+'</div><p>真正的伪人　<strong>'+names(answer,level)+'</strong></p><p>你的隔离名单　'+names(marked,level)+'</p>'+review(level,marked);
+  const controls=again?[['返回结局',()=>ending(false),true]]:[[level===2?'抵达终点':'下一节车厢 '+icon('arrow'),()=>{
+    if(state.phase!=='result'||state.level!==level)return;
+    if(level===2){state.phase='end';save();ending();return}
+    Object.assign(state,{level:level+1,selected:-1,seen:0,marked:0,phase:'play'});
+    showState();effect(95,.8,45);
+  },true,'advance']];
+  modal(ok?'隔离成功':'伪人混入了人群',html,controls,true);
+}
+function tally(){
+  return state.history.map((h,i)=>h.marked===state.rounds[i].answer);
+}
+function epilogue(score){
   const endings=[
     ['无人归来','站台上挤满了接你下班的人。他们摘下帽子，每一张脸都和你一样。'],
     ['逆行','车门开启，雨水向天上落去。对面的末班车里，你正隔着玻璃向自己招手。'],
     ['漏网之影','乘客散尽，广播里多出一道呼吸声。值班簿的下一页，有人替你签了到。'],
-    ['到站平安','最后一扇车门在身后合拢。你踩进站台上的积水，倒影终于和你同时迈出了左脚。']
+    state.scan?['到站平安','最后一扇车门合拢。你踩进站台上的积水，倒影终于和你同时迈出了左脚。']:
+      ['凭证词归来','隔离室里的五道声音终于静了。天亮时，站长从你的笔录里抽出一张回程票。']
   ];
-  let best=score;
-  try{best=Math.max(score,Number(localStorage.getItem(key+'-best'))||0);localStorage.setItem(key+'-best',best)}catch{}
   const [title,story]=endings[score];
-  Soundscape.announce(score===3?4:5,true);
-  modal(title,'<img class="finalArt" alt="终点站" src="'+(score===3?'dawn':'night')+'.webp"><div class="tag">结局 '+number(score)+' / 04　·　正确 '+score+' / 3　·　最佳 '+best+' / 3</div><p>'+story+'</p>'+state.history.map((h,i)=>'<div class="endrow"><span>车厢 '+number(i)+'</span>'+(h.marked===state.rounds[i].answer?'<b class="good">安全</b>':'<b class="bad">失守</b>')+'</div>').join(''),[['返回车站',station],['再值一班',reset,true]],true);
+  const path=mid()?(score===3?'第零站 · 最后的乘客':'第零站 · 无人接班'):title;
+  const late=mid()?'<p>列车越过终点，停在一座没有刻度的钟下。'+(score===3?'你抓住了所有伪人。可空车上的广播还要你查验最后一人。玻璃里只剩你的倒影。':
+    '站台上，漏过查验的乘客排好队，向你递上他们的新工牌。下一班由他们值守。')+'</p>':'';
+  const instrument=state.scan?'测温仪早就没电了，封存时却又响了一声。':'测温仪还封着。你把最后一格电留给了下一班人。';
+  const missed=state.history.flatMap((h,i)=>ids(state.rounds[i].answer & ~h.marked).map(j=>missedStories[i][j]));
+  return {title:path,html:late+'<p>'+(mid()?'你想起越过终点前的画面。':'')+story+'</p><p>'+instrument+'</p>'+
+    (missed.length?'<section class="lost"><h3>漏放乘客的去向</h3>'+missed.map(line=>'<p>'+line+'</p>').join('')+'</section>':'')};
+}
+function shareText(){
+  const results=tally();
+  const url='https://passivez.github.io/ZHOU/last-train/classic.html'+(daily?'?daily=1':'');
+  return ['《末班车 · 查无此人》'+modes,results.map(ok=>ok?'🟩':'🟥').join('')+'　'+results.filter(Boolean).length+' / 3',
+    '推演 '+state.checks.filter(m=>m!==null).length+' / 3　'+(state.scan?'已测温':'未测温'),
+    timeText()+'　'+(mid()?'驶入第零站':'零点前交卷'),url].join('\n');
+}
+function share(){
+  const text=shareText();
+  modal('分享值班成绩','<p>每格代表一节车厢。绿色表示全部找对，红色表示有漏放。分享内容不含座号和答案。</p>'+
+    '<textarea id="record" rows="6" readonly aria-label="成绩文本"></textarea><p id="copyStatus" role="status"></p>',
+    [['返回结局',()=>ending(false)]],true);
+  const field=$('record');field.value=text;
+  const copy=document.createElement('button');copy.id='copy';copy.className='red';copy.textContent='复制成绩';
+  $sheet.lastElementChild.append(copy);
+  copy.onclick=async()=>{
+    try{
+      await navigator.clipboard.writeText(text);
+      if(field.isConnected)$('copyStatus').textContent='已复制，可粘贴分享。';
+    }catch{
+      if(!field.isConnected)return;
+      field.focus();field.select();field.setSelectionRange(0,text.length);
+      $('copyStatus').textContent='成绩已选中，请长按或按 Ctrl / ⌘ + C 复制。';
+    }
+  };
+}
+function ending(announce=true){
+  const resultList=tally(),score=resultList.filter(Boolean).length;
+  let best=score;
+  try{best=Math.max(score,Number(localStorage.getItem(bestKey))||0);localStorage.setItem(bestKey,best)}catch{}
+  const ep=epilogue(score);
+  if(announce)Soundscape.announce(mid()?11:score===3?4:5,true);
+  const newDay=daily&&today()!==day;
+  const rows=resultList.map((ok,i)=>'<button class="endrow" data-review="'+i+'"><span>车厢 '+number(i)+'</span>'+
+    (ok?'<b class="good">安全</b>':'<b class="bad">失守</b>')+'<span>查看复盘 ›</span></button>').join('');
+  modal(ep.title,'<img class="finalArt" alt="终点站" src="'+(score===3&&!mid()?'dawn':'night')+'.webp">'+
+    '<div class="tag">'+modes+'　·　'+timeText()+'</div><p>正确 <strong>'+score+' / 3</strong>　·　最佳 '+best+' / 3　·　'+(state.scan?'已测温':'未测温')+'</p>'+
+    ep.html+rows+(newDay?'<p>本期已完成。新一期谜题已开放。</p>':daily?'<p>本期已完成。下一期将在北京时间零点开放。</p>':''),
+    [['返回车站',station],[newDay?'今日谜题':daily?'经典值班':'再值一班',newDay?()=>location.reload():daily?switchMode:reset],['分享成绩',share,true,'share']],true);
+  $sheet.querySelectorAll('[data-review]').forEach(btn=>btn.onclick=()=>{
+    if(!sync())result(+btn.dataset.review,true);
+  });
+}
+function showState(){
+  render();fit();
+  if(state.phase==='result')result(state.level);
+  else if(state.phase==='end')ending();
+  else{
+    Soundscape.place('car'+state.level,true);
+    if(state.notice)midnight();
+  }
 }
 state=restore();
+$('mode').textContent=daily?'普通值班':'每日谜题';
+$('mode').href=modeLink;
+$('mode').title=daily?'返回普通值班':'北京时间每日零点更新，自动保存普通值班';
+if(daily)document.title='每日谜题 '+day+' · 末班车';
 for(const id of ['seats','mobile'])for(const i of seats){
   const btn=document.createElement('button');btn.onclick=()=>select(i);$(id).append(btn);
 }
@@ -197,9 +483,9 @@ document.addEventListener('keydown',e=>{
   if(e.key.toLowerCase()==='m')flag(state.selected);
   if(e.key.toLowerCase()==='n')notes();
 });
-render();fit();
+window.addEventListener('storage',e=>{if(e.key===key)sync()});
+window.addEventListener('pageshow',e=>{if(e.persisted)sync()});
+showState();
 new ResizeObserver(fit).observe($('viewport'));
-setInterval(updateClock,1000);
-if(state.phase==='result')result();
-if(state.phase==='end')ending();
 for(const n of [2,3])new Image().src=n+'.webp';
+})();
