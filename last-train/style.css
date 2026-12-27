@@ -259,3 +259,13 @@ button.endrow span:last-child{color:var(--muted);font-size:14px}
 @media(min-height:740px){
  .padBox{position:sticky;top:-1px;box-shadow:0 7px 10px #06110e75;z-index:1}
 }
+
+.vsReport{padding:10px 14px;margin:12px 0;border:1px solid #3f6f65;background:#142824}
+#sheet .vsReport h3{color:var(--mint);margin:3px 0 12px}
+.vsReport table{width:100%;font-size:14px;text-align:center;border-collapse:collapse}
+.vsReport th,.vsReport td{padding:8px 0;border-top:1px dashed #476559}
+.vsReport tbody th,.vsReport thead th{color:var(--mint)}
+#sheet .vsReport p,.ticketStatus{font-size:13px;line-height:1.6}
+.ticketView img{width:100%;max-width:42svh;display:block;margin:auto;box-shadow:0 8px 24px #0509089c}
+#saveTicket{display:flex;align-items:center;justify-content:center;white-space:nowrap;min-height:48px;flex:auto;padding:4px 18px;color:#fff6ef;background:#bf392c;font-weight:600;border:1px solid #df503d;border-radius:4px;text-decoration:none}
+@media(max-width:360px){.vsReport{padding:8px}.vsReport table{font-size:12px}}

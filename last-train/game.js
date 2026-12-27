@@ -4,14 +4,14 @@ const $ = id=>document.getElementById(id);
 const icon = id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
 const $sheet=$('sheet');
 const ASK=45, SCAN=90, BUDGET=13*60;
-const daily=new URLSearchParams(location.search).get('daily')==='1';
 // Lock the issue at departure so crossing a real midnight cannot swap a puzzle.
-const today=()=>new Date(Date.now()+8*3600000).toISOString().slice(0,10);
-const day=today();
-const key=daily?'night-express-classic-day-'+day:'last-train-v1';
+const D=RailDates,today=D.today,issue=D.parse(location.search,location.hash);
+const {daily,match,day,key}=issue;
+const locked=daily||!!match;
+const calendar=()=>{location.href='index.html#daily'};
 const bestKey='last-train-v1-best';
-const modes=daily?'每日谜题 · '+day:'经典值班';
-const modeLink=daily?'classic.html':'classic.html?daily=1';
+const modes=daily?'每日谜题 · '+day:match?'同题挑战 · '+match:'经典值班';
+const modeLink=locked?'classic.html':'classic.html?daily=1';
 const capacity=level=>level===0?1:2;
 const ids=m=>seats.filter(i=>m & (1<<i));
 const labels=m=>ids(m).map(i=>number(i)+' 号').join('、');
@@ -26,7 +26,7 @@ function buildRounds(seed){
   return rounds;
 }
 function newShift(){
-  const seed=daily?Number(day.replaceAll('-','')):Math.floor(Math.random()*4294967296);
+  const seed=issue.seed??Math.floor(Math.random()*4294967296);
   return {version:3,seed,level:0,rounds:buildRounds(seed),seen:0,marked:0,selected:-1,
     scan:null,checks:[null,null,null],elapsed:0,history:[],phase:'play',notice:false};
 }
@@ -40,7 +40,7 @@ function restore(){
        !maskOK(s.seen)||!maskOK(s.marked)||count(s.marked)>capacity(s.level)||
        !Array.isArray(s.history)||s.history.length!==s.level+Number(s.phase!=='play')||
        !s.history.every((h,i)=>maskOK(h.marked)&&count(h.marked)===capacity(i)))return newShift();
-    if(!daily && !s.version && s.rounds?.length===3){
+    if(!locked && !s.version && s.rounds?.length===3){
       // Keep an old player's actual questions, progress and spent thermometer.
       s.legacy=s.rounds.map(r=>r.clues);
       s.seed=0;s.checks=[null,null,null];
@@ -49,7 +49,7 @@ function restore(){
       s.version=3;s.notice=false;
     }
     if(s.version!==3||!Number.isSafeInteger(s.seed)||
-       (daily&&(s.seed!==Number(day.replaceAll('-',''))||s.legacy))||
+       (locked&&(s.seed!==issue.seed||s.legacy))||
        !Number.isSafeInteger(s.elapsed)||s.elapsed<0||!Array.isArray(s.checks)||s.checks.length!==3||
        !s.checks.every((m,i)=>m===null||(maskOK(m)&&count(m)===capacity(i)))||
        (s.scan&&(![0,1,2].includes(s.scan.level)||(!s.scan.legacy&&(!maskOK(s.scan.pair)||count(s.scan.pair)!==2)))))return newShift();
@@ -160,12 +160,12 @@ function render(){
   }
   let tag,title,sub;
   if(i===-1){
-    tag=(daily?'每日 · '+day:'调度广播')+'　/　车厢 '+number(level);
+    tag=(daily?'每日 · '+day:match?'同题挑战 · '+match:'调度广播')+'　/　车厢 '+number(level);
     title='五名乘客中，藏着 <strong>'+quota()+' 名伪人</strong>。';
     sub=state.legacy?'旧班次续查。人类说真话，伪人说假话。':level===0?'点击乘客询问。人类说真话，伪人说假话，整节人数以广播为准。':Soundscape.line(8+level);
   }else{
     const [name,job]=person(i);
-    tag=number(i)+'　'+name+' · '+job+(daily?'　/　每日':'');
+    tag=number(i)+'　'+name+' · '+job+(daily?'　/　每日':match?'　/　'+match:'');
     title='「'+describe(current().clues[i])+'」';
     sub='闲谈 · '+chat(i);
   }
@@ -174,7 +174,7 @@ function render(){
   $('quota').innerHTML='标记伪人　<b>'+count(marked)+' / '+quota()+'</b>';
   $('flag').lastElementChild.textContent=i>=0 && marked & (1<<i)?'取消':'标记';
   $('flag').disabled=i<0;
-  $('submit').disabled=count(marked)!==quota();
+  $('submit').disabled=count(marked)!==quota()||(!!match&&seen!==31);
   $('notebook').title='免费重读 · 推理草稿 · 双人测温 · 推演';
   updateClock();
 }
@@ -209,14 +209,14 @@ function rules(){
     '<p>“相同”包括两人都是伪人。“并非恰好”表示人数不等于所说的数字。“至少一个”允许两个都是。条件句只有前提为真、结论为假时才为假。</p></details>'+
     '<p>推理草稿可写下三组不同的假设。点格子切换未定、人类、伪人。点证词只会高亮它涉及的人，草稿不判断真假。</p>'+
     '<p>每日谜题在北京时间零点更新，单独存档，当天交卷后可复盘。快捷键　1–5 询问　M 标记　N 笔录　D 草稿　Esc 返回</p>',
-    [['车站',station],['夜班实训',()=>{location.href='index.html#school'},false,'openSchool'],[daily?'经典值班':'每日谜题',switchMode],...(daily?[]:[['重新值班',restart]]),['明白了',null,true]]);
+    [['车站',station],['值班日历',calendar,false,'calendarLink'],['夜班实训',()=>{location.href='index.html#school'},false,'openSchool'],[locked?'经典值班':'每日谜题',switchMode],...(locked?[]:[['重新值班',restart]]),['明白了',null,true]]);
 }
 function restart(){
-  if(daily)return;
+  if(locked)return;
   modal('重新值班？','<p>本次普通值班将清空，重新生成三节车厢。每日谜题进度保留。</p>',[['返回'],['重新开始',reset,true]]);
 }
 function reset(){
-  if(daily||sync())return;
+  if(locked||sync())return;
   state=newShift();showState();
 }
 function checkedNote(expand){
@@ -262,7 +262,8 @@ function notes(expand=false){
   if(scan)html+='<p class="scanNote">'+scanText()+'</p>';
   const controls=[['返回'],['推演 '+(available?1:0)+'/1',askCheck,false,'check',!available||!full||seen!==31]];
   if(!scan)controls.push([icon('thermo')+'双人测温',pairScan,false,'thermometer']);
-  if(full)controls.push(['隔离',submit,true]);
+  if(match&&seen!==31)html+='<p class="cost">同题挑战需问完五人才能隔离。</p>';
+  if(full)controls.push(['隔离',submit,true,'',!!match&&seen!==31]);
   modal('询问笔录　/　'+number(state.level),html,controls);
   $('draft').onclick=notebookDraft;
   $sheet.querySelectorAll('[data-seat]').forEach(btn=>btn.onclick=()=>{
@@ -323,11 +324,11 @@ function pairScan(){
   };
 }
 function submit(){
-  if(!canPlay()||count(state.marked)!==quota())return;
+  if(!canPlay()||count(state.marked)!==quota()||(match&&state.seen!==31))return;
   modal('确认隔离？','<p>即将带离 <strong>'+names(state.marked)+'</strong>。</p><p>确认后将封锁本节车厢，无法更改。</p>'+
     (state.seen===31?'':'<p class="bad">你还有 '+(5-count(state.seen))+' 名乘客没有询问。</p>'),
     [['再想想'],['确认隔离',()=>{
-      if(!canPlay()||count(state.marked)!==quota())return;
+      if(!canPlay()||count(state.marked)!==quota()||(match&&state.seen!==31))return;
       state.history.push({marked:state.marked,draft:state.draft});delete state.draft;
       state.phase='result';save();result(state.level);
     },true,'confirm']]);
@@ -435,7 +436,7 @@ function epilogue(score){
 }
 function shareText(){
   const results=tally();
-  const url='https://passivez.github.io/ZHOU/last-train/classic.html'+(daily?'?daily=1':'');
+  const url=D.shareLink(issue,D.record(issue,results,state));
   return ['《末班车 · 查无此人》'+modes,results.map(ok=>ok?'🟩':'🟥').join('')+'　'+results.filter(Boolean).length+' / 3',
     '推演 '+state.checks.filter(m=>m!==null).length+' / 3　'+(state.scan?'已测温':'未测温'),
     timeText()+'　'+(mid()?'驶入第零站':'零点前交卷'),url].join('\n');
@@ -446,6 +447,9 @@ function share(){
     '<textarea id="record" rows="6" readonly aria-label="成绩文本"></textarea><p id="copyStatus" role="status"></p>',
     [['返回结局',()=>ending(false)]],true);
   const field=$('record');field.value=text;
+  const image=document.createElement('button');image.id='photoTicket';image.textContent='生成车票';
+  $sheet.lastElementChild.append(image);
+  image.onclick=()=>{if(!sync())RailTicket.show({issue,row:D.record(issue,tally(),state),modal,back:share,root:$sheet})};
   const copy=document.createElement('button');copy.id='copy';copy.className='red';copy.textContent='复制成绩';
   $sheet.lastElementChild.append(copy);
   copy.onclick=async()=>{
@@ -459,6 +463,16 @@ function share(){
     }
   };
 }
+function compareMatch(row){
+  if(!match)return '';
+  const peer=issue.peer||D.unpack(state.opponent);
+  if(!peer)return '<p>分享成绩给朋友。对方完成同一班次后，能看到两人的成绩对照。</p>';
+  const me=D.summary(row),compare=D.compare(me,peer);
+  const print=(title,a)=>'<tr><th>'+title+'</th><td>'+a[0]+' / 3</td><td>'+a[1]+'</td><td>'+(a[2]?'用过':'未用')+'</td><td>'+Math.floor(a[3]/60)+'分'+String(a[3]%60).padStart(2,'0')+'秒</td></tr>';
+  return '<div class="vsReport"><h3>'+(compare>0?'你领先':compare<0?'朋友领先':'本次平分')+'</h3>'+
+   '<table><thead><tr><th>班次</th><th>正确</th><th>推演</th><th>测温</th><th>用时</th></tr></thead><tbody>'+print('你',me)+print('朋友',peer)+'</tbody></table>'+
+   '<p>先比正确车厢数，再比推演和测温总次数，最后比行动用时。朋友的成绩来自邀请链接。</p></div>';
+}
 function ending(announce=true){
   const resultList=tally(),score=resultList.filter(Boolean).length;
   let best=score;
@@ -466,12 +480,15 @@ function ending(announce=true){
   const ep=epilogue(score);
   if(announce)Soundscape.announce(mid()?11:score===3?4:5,true);
   const newDay=daily&&today()!==day;
+  const row=D.record(issue,resultList,state);
+  const noted=D.log(issue,row);
+  const dateNote=newDay?'<p>往期谜题已完成。可以去值班日历查阅记录。</p>':daily?'<p>本期已完成。下一期将在北京时间零点开放。</p>':'';
   const rows=resultList.map((ok,i)=>'<button class="endrow" data-review="'+i+'"><span>车厢 '+number(i)+'</span>'+
     (ok?'<b class="good">安全</b>':'<b class="bad">失守</b>')+'<span>查看复盘 ›</span></button>').join('');
   modal(ep.title,'<img class="finalArt" alt="终点站" src="'+(score===3&&!mid()?'dawn':'night')+'.webp">'+
     '<div class="tag">'+modes+'　·　'+timeText()+'</div><p>正确 <strong>'+score+' / 3</strong>　·　最佳 '+best+' / 3　·　'+(state.scan?'已测温':'未测温')+'</p>'+
-    ep.html+rows+(newDay?'<p>本期已完成。新一期谜题已开放。</p>':daily?'<p>本期已完成。下一期将在北京时间零点开放。</p>':''),
-    [...(mid()?[['追查第零站',()=>{location.href='index.html#claim'},false,'enterClaim']]:[]),['返回车站',station],[newDay?'今日谜题':daily?'经典值班':'再值一班',newDay?()=>location.reload():daily?switchMode:reset],['分享成绩',share,true,'share']],true);
+    compareMatch(row)+ep.html+rows+dateNote+(!noted?'<p class="bad">未能写入值班日历，请保留成绩。</p>':''),
+    [...(mid()?[['追查第零站',()=>{location.href='index.html#claim'},false,'enterClaim']]:[]),['返回车站',station],['值班日历',calendar,false,'endCalendar'],[newDay?'今日谜题':locked?'经典值班':'再值一班',newDay?()=>{location.href='classic.html?daily=1'}:locked?switchMode:reset],['分享成绩',share,true,'share']],true);
   $sheet.querySelectorAll('[data-review]').forEach(btn=>btn.onclick=()=>{
     if(!sync())result(+btn.dataset.review,true);
   });
@@ -486,10 +503,12 @@ function showState(){
   }
 }
 state=restore();
-$('mode').textContent=daily?'普通值班':'每日谜题';
+if(match&&issue.peer)state.opponent=issue.peer.join('.');
+$('mode').textContent=locked?'普通值班':'每日谜题';
 $('mode').href=modeLink;
-$('mode').title=daily?'返回普通值班':'北京时间每日零点更新，自动保存普通值班';
+$('mode').title=locked?'返回普通值班':'北京时间每日零点更新，自动保存普通值班';
 if(daily)document.title='每日谜题 '+day+' · 末班车';
+if(match)document.title='同题挑战 '+match+' · 末班车';
 for(const id of ['seats','mobile'])for(const i of seats){
   const btn=document.createElement('button');btn.onclick=()=>select(i);$(id).append(btn);
 }
@@ -505,8 +524,23 @@ document.addEventListener('keydown',e=>{
   if(e.key.toLowerCase()==='d')notebookDraft();
 });
 window.addEventListener('storage',e=>{if(e.key===key)sync()});
+window.addEventListener('hashchange',()=>{
+  if(!match)return;
+  const updated=D.parse(location.search,location.hash).peer;
+  if(!updated)return;
+  issue.peer=updated;
+  sync();state.opponent=updated.join('.');save();
+  if(state.phase==='end')ending(false);
+});
 window.addEventListener('pageshow',e=>{if(e.persisted)sync()});
 showState();
+if(issue.notice)toast(issue.notice);
+if(match&&!state.briefed&&state.phase==='play'){
+  modal('同题挑战 · '+match,'<p>同一班次的乘客、证词和闲谈相同。每节必须问完五人才能隔离。交卷后只能复盘。</p>'+
+    '<p>先比正确车厢数，再比推演和测温总次数，最后比行动用时。读题和思考不计时。</p>'+
+    (issue.peer?'<p class="good">已收到朋友的成绩，终点揭晓对比。</p>':'<p>结算时可以发送挑战，朋友答完就能看到对比。</p>'),
+    [['值班日历',calendar],['接班',()=>{state.briefed=true;save()},true,'acceptMatch']],true);
+}
 new ResizeObserver(fit).observe($('viewport'));
 for(const n of [2,3])new Image().src=n+'.webp';
 })();

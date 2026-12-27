@@ -64,8 +64,10 @@ def test_cases():
         page.keyboard.press('Escape')
         press('casebook')
         page.locator('a[href="classic.html"]').click()
+        page.wait_for_selector('#seats button',state='attached')
         page.keyboard.press('1')
         page.keyboard.press('m')
+        assert '1 / 1' in page.inner_text('#quota')
         page.reload()
         assert '1 / 1' in page.inner_text('#quota')
         assert not errors, errors
