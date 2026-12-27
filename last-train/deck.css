@@ -1,0 +1,109 @@
+.menu .deckLink{grid-column:1/-1;position:relative;overflow:hidden;background:linear-gradient(105deg,#12211ff7 45%,#17312dc9)}
+.menu .deckLink:after{content:"";display:block!important;position:absolute;right:6%;width:68px;height:68px;background:url(survey.webp) 100% 100%/300% 200%;transform:rotate(7deg);opacity:.85;border:2px solid #ac8c58}
+.deckShell{width:min(990px,100%);margin:auto}
+.deckScore,.deckCap,.deckStops,.deckControl,.deckReport{display:flex;align-items:center;gap:10px}
+.deckScore{white-space:nowrap;flex-shrink:0;font-size:14px;font-variant-numeric:tabular-nums;gap:18px}
+.deckScore button,.deckCap button{padding:5px 13px;font-size:14px;min-height:36px}
+.deckStops{position:relative;justify-content:space-between;margin:0 0 16px}
+.deckStops:before{content:"";position:absolute;left:2%;right:2%;height:1px;background:#4f605b}
+.deckStops span{position:relative;color:var(--soft);font-size:13px;background:var(--ink);padding:0 8px}
+.deckStops .current{color:var(--gold);background:#3a2b1d;border:1px solid #8b704b;border-radius:2px;padding:2px 10px}
+.deckStops .passed{color:var(--mint)}
+.deckStops .passed:before{content:"✓ "}
+.deckLayout{display:grid;grid-template-columns:45% 1fr;gap:4%}
+.deckLayout section{min-width:0}
+.deckCap{color:var(--mint);justify-content:space-between;min-height:36px;margin:0 0 8px;font-size:16px}
+.deckCap span{color:var(--soft);font-size:14px}
+.deckBoard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:5px;background:#151e1c;border:1px solid #475851}
+.deckBoard button.frame{display:flex;align-items:flex-start;justify-content:flex-start;height:clamp(96px,17svh,155px);border-radius:2px}
+.deckBoard .frame img{flex:none;position:relative;top:50%;transform:translateY(-38%)}
+.deckBoard .frame b{background:#061110d9;color:#fff6dc;font:700 15px/1.6 monospace;bottom:0;right:0;left:auto;width:40px;border-radius:2px 0 0 0}
+.deckBoard .frame.mark b{background:#b92c20;width:56px}
+.deckBoard .frame.scope:after{background:#77ffcb10;box-shadow:inset 0 0 0 3px var(--mint),inset 0 0 30px #7affe755}
+.deckBoard .frame.mark.scope:after{border:2px solid var(--red)}
+.deckControl{margin-top:12px}
+.deckControl button{flex:1;white-space:nowrap;font-size:15px;padding:8px}
+.deckMove{font-size:14px;color:var(--gold);padding:8px 0}
+.deckHand{display:flex;gap:8px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#427063 #121917;position:relative;padding-bottom:4px}
+.deckCard{flex:0 0 calc((100% - 32px)/5);min-width:0;flex-direction:column;gap:2px;background:#151c1b;border-color:#67573d;padding:4px 4px 8px}
+.deckCard i{display:block;width:100%;aspect-ratio:1;background-image:url(survey.webp);background-size:300% 200%;background-repeat:no-repeat}
+.deckCard b{font:bold 17px/1.55 var(--title);color:#efd3a4}
+.deckCard small{font-size:12px;line-height:1.3;font-weight:400}
+.deckCard[aria-pressed=true]{background:#254139;border-color:var(--mint);box-shadow:inset 0 -3px var(--mint)}
+.deckCard[aria-pressed=true] b{color:var(--mint)}
+.deckTip{margin-top:8px;padding:11px 12px;border-left:3px solid #9f8359;background:#1a211e;min-height:68px;font-size:14px}
+.deckCount{margin-top:16px}
+.deckLogs{display:grid;gap:5px}
+.deckRecord{width:100%;justify-content:space-between;font-weight:400;padding:8px 14px;font-size:14px}
+.deckRecord b{font:600 16px monospace;letter-spacing:.5px}
+.deckRecord small{font-size:14px}
+.deckRecord span{font-size:13px}
+.deckRecord strong{font:700 17px monospace}
+.deckShell .deckNote{font-size:13px}
+.deckBreak{padding:clamp(20px,5vw,60px);margin:5svh auto;max-width:750px;border:1px solid var(--line);background:linear-gradient(110deg,#071310fc,#061514c9),url(platform.webp) center/cover}
+.deckBreak h2{margin:12px 0}
+.deckGifts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.deckGifts button{text-align:left;align-items:stretch;justify-content:flex-start;flex-direction:column;gap:10px;padding:18px}
+.deckGifts b{font:700 17px var(--title);color:var(--gold)}
+.deckGifts small{font-weight:400}
+.deckReport{padding:10px 0;justify-content:space-between;border-top:1px solid var(--line);font-size:14px}
+@media(max-width:930px){
+ .deckLayout{gap:3%;grid-template-columns:43% 54%}
+ .deckBoard button.frame{height:14.5vw}
+ .deckHand{gap:5px}
+ .deckCard{flex-basis:calc((100% - 20px)/5)}
+ .deckCard small{font-size:11px}
+ .deckCard b{font-size:15px}
+ .deckCap span{font-size:12px}
+}
+@media(max-width:710px){
+ .deckLayout{display:block}
+ .deckShell{max-width:490px}
+ .deckShell .bar{margin-bottom:8px}
+ .deckScore{gap:10px;font-size:13px}
+ .deckStops{margin:4px 0 6px;gap:1px}
+ .deckStops span,.deckStops .current{font-size:12px;padding:2px 5px}
+ .deckBoard{gap:4px;padding:3px}
+ .deckBoard button.frame{height:clamp(75px,22vw,112px)}
+ .deckBoard .frame b{font-size:13px;width:32px}
+ .deckCap{font-size:14px;min-height:26px;margin-bottom:5px}
+ .deckCap button,.deckScore button{font-size:13px;min-height:34px;padding:4px 10px}
+ .deckDesk{margin-top:9px}
+ .deckCard{padding:3px 3px 4px;gap:0}
+ .deckCard i{width:100%;max-width:70px}
+ .deckCard small{display:none}
+ .deckHand{padding:0}
+ .deckTip{margin-top:6px;min-height:44px;padding:7px 10px;font-size:13px;display:block}
+ .deckControl{margin-top:7px;gap:7px}
+ .deckControl button{min-height:40px;font-size:14px;padding:6px 3px}
+ .deckMove{padding:6px 0 0;font-size:13px}
+ .deckCount{margin-top:9px}
+ .deckRecord{min-height:40px;padding:6px 12px}
+ .deckRecord b{font-size:14px}
+ .deckGifts{grid-template-columns:1fr;gap:8px}
+ .deckGifts button{gap:5px;padding:12px 16px}
+ .deckGifts b{font-size:16px}
+ .deckBreak{margin:0 auto}
+}
+@media(max-width:400px){
+ .menu .deckLink:after{width:52px;height:52px;right:8%}
+ .deckScore{gap:7px;font-size:12px}
+ .deckRecord b{font-size:13px;letter-spacing:0}
+ .deckBoard .frame b{font-size:12px}
+ .deckReport{font-size:12px;gap:3px}
+ .deckReport small{font-size:11px}
+ .deckStops .passed:before{content:""}
+}
+@media(max-width:350px){
+ .menu .deckLink:after{right:3%}
+ .deckCap span{font-size:11px}
+ .deckShell .bar .tag{font-size:11px;letter-spacing:0;white-space:nowrap}
+ .deckScore button{padding:3px 7px}
+ .deckRecord{padding-inline:8px}
+}
+.deckCard{position:relative}
+.deckCard em{position:absolute;right:0;top:0;padding:2px 4px;border-radius:0 3px 0 4px;font:700 13px monospace;background:#efd3a4;color:#281903}
+.deckHand.six .deckCard{flex-basis:calc((100% - 40px)/6)}
+.deckHand.six .deckCard small{display:none}
+@media(max-width:930px){.deckHand.six .deckCard{flex-basis:calc((100% - 25px)/6)}}
+@media(max-width:350px){.deckHand.six .deckCard b{font-size:13px}}

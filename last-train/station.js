@@ -62,7 +62,7 @@ function home(){
       <button data-do="patrol"><i>新</i><span><b>地下夜巡</b><small>第一人称 · 双面取证</small></span></button>
       <button data-do="checkpoint"><i>00</i><span><b>检票口</b><small>逐人盘查 · 三夜二十人</small></span></button>
       <button data-do="watch"><i>01</i><span><b>异常监控</b><small>${reel?.phase==='report'?'查看复盘 · '+reel.points+' 分':reel?'继续第 '+(reel.index+1)+' 段录像':'回看录像，截获变形瞬间'}</small></span></button>
-      <button data-do="detect"><i>02</i><span><b>经典值班</b><small>${old&&old.phase!=='end'?'继续第 '+(old.level+1)+' 节车厢':'经典三关 · 十二宗疑案'}</small></span></button>
+      <button data-do="detect"><i>02</i><span><b>经典值班</b><small>${old&&old.phase!=='end'?'继续第 '+(old.level+1)+' 节车厢':'经典三关 · 每日谜题 · 疑案'}</small></span></button>
       <button data-do="journey"><i>03</i><span><b>封锁线</b><small>七站生存 · 分岔路线与每日挑战</small></span></button>
       <button data-do="story"><i>04</i><span><b>第六张票</b><small>密室调查 · 三个她，只有一人能上车</small></span></button>
       <button data-do="vigil"><i>05</i><span><b>守夜</b><small>实时抓拍 · 门外有人</small></span></button>
@@ -70,6 +70,7 @@ function home(){
       <button data-do="mirror"><i>07</i><span><b>镜中来客</b><small>扮演伪人 · 借一张脸</small></span></button>
       <button data-do="party"><i>08</i><span><b>谁没车票</b><small>3–8 人同机 · 秘密投票</small></span></button>
 
+      <button class="deckLink" data-do="cards"><i>09</i><span><b>暗格牌局</b><small>五站调查 · 出牌取证，跟紧换座的人</small></span></button>
     </div>
     <div class="facts"><button data-do="archive">档案与隐藏关　→</button><span>异常 ${progress.found.length} / 15</span></div>
   </section>`);
