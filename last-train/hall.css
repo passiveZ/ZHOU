@@ -154,3 +154,17 @@
  .hallPoster h1{font-size:44px}
  .hallTools{margin-top:6px}
 }
+.hallExpress{position:absolute;right:4vw;bottom:95px;isolation:isolate;width:clamp(280px,26vw,364px);text-align:left;justify-content:flex-start;padding:16px 18px;border-color:#719597;background:linear-gradient(90deg,#061721ef 2%,#0a1e2abf 35%,#07162124),linear-gradient(transparent,#0b141892),url(snow.webp) 65% 60%/cover;box-shadow:0 6px 25px #0004}
+.hallExpress:hover{border-color:#c3f7f1;background:linear-gradient(90deg,#103040ed 4%,#0a1e2a72 65%,#0b171e69),url(snow.webp) 65% 60%/cover}
+.hallExpress b,.hallExpress small,.hallExpress em{display:block;text-shadow:0 1px 4px #000}
+.hallExpress b{font:700 25px/1.5 var(--title);letter-spacing:3px}
+.hallExpress small{font-size:12px;color:#a8e4df;letter-spacing:1px}
+.hallExpress em{font:400 13px/1.5 system-ui;color:#c0d8d6}
+@media(max-width:860px){
+ .hallExpress{display:flex;position:static;width:100%;padding:9px 14px;min-height:60px;margin-bottom:8px;background-position:center,center,70% 58%}
+ .hallExpress b{font-size:19px;letter-spacing:2px}
+ .hallExpress small{display:none}
+ .hallExpress em{font-size:12px;line-height:1.6}
+ .hallTile.hallGold{background:linear-gradient(105deg,#172322f5,#121c1de3);border-color:#46534f}
+ .hallTile.hallGold .hallIcon{color:#93ab9f}
+}

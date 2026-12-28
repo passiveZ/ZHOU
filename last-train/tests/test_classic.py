@@ -101,7 +101,7 @@ def test_classic():
         expect(phone.locator('#check')).to_be_disabled()
         reply(phone,'返回')
         phone.click('#mode')
-        assert '每日' in phone.title() and '2026-12-28' in phone.title()
+        expect(phone).to_have_title('每日谜题 2026-12-28 · 末班车')
         assert phone.inner_text('#clock')=='23:47:00'
         desk.goto(url+'?daily=1')
         assert desk.title()==phone.title()
@@ -218,7 +218,7 @@ def test_classic():
         assert phone.inner_text('#clock')=='23:47:45'
         phone.clock.set_fixed_time(datetime(2026,12,28,16,1,tzinfo=timezone.utc))
         phone.click('#mode')
-        assert '2026-12-29' in phone.title()
+        expect(phone).to_have_title('每日谜题 2026-12-29 · 末班车')
         assert inspect(phone)[0] != snapshot[0][0]
         # When two tabs share one shift, the first paid action must survive both.
         other = phone_ctx.new_page()

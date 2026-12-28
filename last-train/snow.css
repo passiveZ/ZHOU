@@ -1,0 +1,280 @@
+/* K731 north dispatch — the schematic uses the same space as its hit targets. */
+.snWrap,.snPlan{--ice:#b9e7e8;--blue:#74d3c5;--amber:#ffcc79;--rose:#ff978d;--frost:#96b2b7;--dark:#0b1a20;--wire:#3b5358}
+.snWrap{width:min(1070px,100%);margin:auto}
+.snWrap p{color:#bed0cf;line-height:1.7}
+.snWrap small{letter-spacing:.6px;color:var(--frost)}
+.snWrap button{font-size:14px;gap:7px}
+.snWrap .hot{background:linear-gradient(102deg,#bb402e,#992c25);color:#fff1dc;border-color:#ea6757}
+.snWrap .hot:hover{background:#bd4331}
+.snWrap button:disabled{opacity:.5}
+.snIcon{width:20px;height:20px;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round;fill:none;flex:none}
+.snRow,.snSub,.snBar,.snCap,.snTicker,.snKey,.snKey>span,.snMeta,.snRadio>div:first-child{display:flex;align-items:center;gap:8px}
+.snRow{flex-wrap:wrap}
+.snSub,.snBar,.snCap,.snTicker,.snMeta{justify-content:space-between}
+.snSub{margin:20px 0 12px}
+.snSub h2{font-size:22px}
+.snSub>span,.snCap em{color:var(--amber);font:600 15px monospace}
+.snHero{position:relative;isolation:isolate;padding:clamp(26px,4.8vw,65px);background:linear-gradient(90deg,#071014f9,#091219ba 32%,#101b2203 74%),linear-gradient(0deg,#0004,transparent),url(snow.webp) 50% 57%/cover;border:1px solid #516262;border-radius:5px;overflow:hidden}
+.snHero .tag{color:#a6dcdb}
+.snHero h1{font:800 clamp(48px,6vw,78px)/1.32 var(--title);letter-spacing:6px;margin:9px 0;text-shadow:0 4px 10px #0008}
+.snHero h2{font:800 clamp(28px,4vw,46px)/1.4 var(--title);margin-top:15px}
+.snHero p{color:#e1ede8;max-width:450px;margin-bottom:24px;text-shadow:0 1px 4px black}
+.snHero b{letter-spacing:1px;color:#f8c994;font:600 16px/1.6 system-ui}
+.snHero button{font-size:16px;padding:12px 20px}
+.snHero button:not(.hot){background:#0f1a1ede;border-color:#6b8484}
+.snHero button:not(.hot):hover{background:#203535}
+.snTickets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+button.snTicket{display:flex;flex-direction:column;gap:0;position:relative;align-items:stretch;justify-content:flex-start;text-align:left;padding:18px 21px 0;background:linear-gradient(130deg,#1b3036,#112022);border-color:#47666a;overflow:hidden}
+button.snTicket:hover{background:linear-gradient(130deg,#223d43,#182f32);border-color:var(--blue)}
+.snTicket:first-child{border-color:#729591}
+.snCap small{font:600 13px/1.6 monospace;color:var(--ice);letter-spacing:1px}
+.snCap em{letter-spacing:3px}
+.snTicket>b{font:700 24px/1.5 var(--title);letter-spacing:2px;margin:7px 0}
+.snTicket .snTip{margin-bottom:16px;color:#bdcfd0;line-height:1.6;font-weight:400}
+.snTail{display:block;margin-top:auto;border-top:1px dashed #516369;padding:11px 0 12px;color:var(--blue)}
+.snTail:before,.snTail:after{content:"";position:absolute;bottom:38px;left:-10px;width:17px;height:17px;background:#0c1111;border-radius:50%;border:1px solid #47666a}
+.snTail:after{right:-10px;left:auto}
+.snFoot{margin:18px 0 12px}
+.snFoot button{flex:1;white-space:nowrap}
+.snRecent button{font:600 15px monospace;color:#a1dcd7;background:#102223}
+.snWrap p.snFine{color:#a9b8b9;font-size:13px;margin:15px 0}
+#snCode,#snCopy{display:block;min-height:48px;background:#081414;border:1px solid #6f9699;border-radius:3px;width:100%;padding:11px 13px;color:#c1e1dc;margin:15px 0;font:16px/1.55 system-ui}
+.snReport{width:min(850px,100%)}
+.snReport .snHero{padding:36px}
+.snReport .snRadio{margin-top:14px}
+.snReport .snHero+.snRow{margin-bottom:25px}
+.snLog{padding-inline:10px;border-bottom:1px solid #485659}
+.snLog[open]{background:#102125}
+.snLog summary{cursor:pointer;color:#badfd9}
+#sheet .snLog p,.snWrap .snLog p{font-size:14px;margin:10px 0 0;color:#b2c4c5}
+#sheet .snLog .good,.snWrap .snLog .good{color:#a6ead4}
+.snRules{padding-left:22px}
+.snRules li{padding:3px 0;font-size:15px;color:#d2e2dd}
+.snPlay{width:min(1010px,100%)}
+.snBar{margin-bottom:12px}
+.snBar h2{font-size:clamp(21px,2vw,29px)}
+.snBar small,.snMeta{font:14px/1.6 monospace}
+.snBar button{min-height:38px}
+.snLayout{display:grid;grid-template-columns:minmax(0,1.53fr) minmax(330px,1fr);gap:15px;align-items:start}
+.snBoard{border-radius:6px;border:1px solid #3e575a;overflow:hidden;position:relative;background:#101f23;box-shadow:0 12px 46px #0002}
+.snTicker{padding:13px 15px;border-bottom:1px solid #415960;font:600 15px/1.55 monospace}
+.snTicker b{color:#c6e9e6}
+.snTicker strong{font-size:14px;color:var(--rose)}
+.snRounds{display:flex;gap:4px}
+.snRounds span{background:#13262b;min-width:18px;height:22px;text-align:center;border:1px solid #40595e;border-radius:2px;color:#97afb9;font-weight:500;font-size:12px}
+.snRounds .snStorm{color:#b3e5ff;background:#184357;border-color:#437287}
+.snRounds .snGone{color:#72af91;background:none;border-color:#304542}
+.snRounds .snNow{color:#1c2826;background:#d2e4d8;border-color:#edf6e3}
+.snKey{justify-content:space-evenly;padding:11px 4px;border-top:1px solid #3e575a;font-size:14px}
+.snKey span{gap:5px}
+.snKey svg{width:18px;height:18px}
+.snKey b{width:17px;height:17px;border-radius:9px;background:#b43c39;color:white;font:bold 13px/17px monospace;text-align:center}
+.snRed{color:var(--rose)}.snBlue{color:var(--blue)}.snAmber{color:var(--amber)}
+.snMap{width:100%;position:relative;aspect-ratio:var(--field);isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 60% 0,#1a3c4a52,transparent 60%),linear-gradient(115deg,#0d2027,#112328 55%,#101e27)}
+.snMap.snFog{background:radial-gradient(ellipse at 65% 65%,#2a475c,#112731)}
+.snMap.snPreview{background-color:#0c3033;outline:2px solid #6ccac5a6;outline-offset:-2px}
+.snGround,.snMotion{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+.snMotion{z-index:5}
+.snRail,.snTies,.snGold,.snSwitch,.snHistory{fill:none}
+.snRail{stroke:#6e8a90;stroke-width:5}
+.snTies{stroke:#27404a;stroke-width:3.1;stroke-dasharray:2.7 1}
+.snGold{stroke:#eaae56;stroke-width:3.4}
+.snSwitch{stroke:#ffda94;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 1px #735121)}
+.snHistory{stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.snHistory.snReal{stroke:#66e7d5;stroke-dasharray:3 5}
+.snHistory.snShade{stroke:#ff776d;stroke-dasharray:2 4;stroke-width:4}
+.snFlakes{opacity:.22}
+.snFog .snFlakes{opacity:.57}
+@media(prefers-reduced-motion:no-preference){
+ .snFlakes{animation:snFall 11s infinite linear}
+ .snFog .snFlakes{animation-duration:4.4s}
+ .snHistory.snReal{animation:snFlow 1.4s infinite linear}
+ @keyframes snFall{0%{transform:translate(6px,-21px);opacity:0}25%,70%{opacity:.45}100%{transform:translate(-10px,43px);opacity:0}}
+ @keyframes snFlow{to{stroke-dashoffset:-32}}
+}
+.snMap .snNode{display:flex;position:absolute;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:clamp(61px,5.8vw,75px);height:clamp(49px,4.6vw,62px);transform:translate(-50%,-50%);padding:0;background:#15262b;border:2px solid #506a71;box-shadow:0 0 0 3px #0e1e23,0 4px 8px #0006;border-radius:6px;color:#afc6ca;line-height:1.25}
+.snNode span{display:flex;align-items:center;justify-content:center;height:18px;font:600 14px/1 monospace;color:#88a9b2}
+.snNode b{font-size:15px;font-weight:560;white-space:nowrap}
+.snMap .snMaybe,.snMap .snLocated{border-color:#d9786c;background:#352324;color:#ffdfd8}
+.snNode.snMaybe span{color:#f8ada1}
+.snMap .snCan{box-shadow:0 0 0 2px #0b2228,0 0 0 4px #6bc7bd;z-index:1;color:#e5f8f8}
+.snMap .snCan:focus-visible,.snMap .snCan:hover{background:#345757}
+.snMap .snMaybe.snCan:hover{background:#654846}
+.snMap .snCar{background:#93dbc9;color:#0e2826;border-color:#ddfcf4;z-index:2;box-shadow:0 0 18px 3px #39eed044}
+.snMap .snCar span{color:#183d39}
+.snMap button.snCar:hover{background:#d7f8eb}
+.snMap button.snChosen{box-shadow:0 0 0 2px #1c2a28,0 0 0 5px var(--amber),0 0 26px #f5b55e66;z-index:3}
+.snNode i{position:absolute;right:-9px;top:-10px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#b53c34;border:1px solid #ffaca2;line-height:1;font:bold 15px monospace;color:#fff}
+.snMap .snLocated i{width:27px;height:27px;right:-10px;top:-11px}
+.snPreview .snNode i{border-style:dashed}
+.snConsole{display:grid;gap:12px;min-width:0}
+.snRadio,.snControl{padding:18px;border:1px solid #3c5456;border-radius:4px;background:#142326}
+.snRadio{border-left:3px solid #81d3c4;background:linear-gradient(105deg,#162f32,#142226)}
+.snRadio>div:first-child{color:var(--blue)}
+.snRadio strong{color:var(--ice);font:700 18px/1.5 var(--title);letter-spacing:1px}
+.snRadio p,.snPlay .snRisk{margin:6px 0 0;font-size:15px}
+.snPlay .snRisk{color:var(--amber);margin:0;font-weight:550}
+.snAdvice,.snSuggestion{background:#24251e;color:#f3d09d;border-left:3px solid #c19c61;padding:11px 14px;font-size:14px}
+.snTools,.snGo,.snMenu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.snTools button,.snGo button,.snMenu button{padding:7px 3px;min-width:0;background:#102025;color:#c6dcda;border-color:#476168;white-space:nowrap;gap:4px}
+.snTools button:hover,.snMenu button:hover,.snGo button:not(.hot):hover{background:#193a3a;border-color:var(--blue)}
+.snTools button[aria-pressed=true],.snGo button[aria-pressed=true]{color:#c6f6e8;background:#21463e;border-color:#71c8b3}
+.snTools svg{width:17px;height:17px}
+.snRoute{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr);gap:6px;font:600 19px/1.6 var(--title);text-align:center;color:var(--ice)}
+.snTools+.snRoute{margin-top:15px}
+.snRoute em{display:flex;align-items:center;gap:3px;color:var(--frost)}
+.snRoute em:before,.snRoute em:after{content:"";height:1px;background:#718584;flex:1}
+.snRoute strong{font-size:18px;white-space:nowrap}
+.snInstruction{display:flex;align-items:center;justify-content:center;min-height:49px;padding:10px 0;color:#c1d5d2;font-size:14px}
+.snChances{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-size:13px}
+.snChances b{color:var(--amber)}
+.snGo{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:8px}
+.snGo button{font-size:16px;min-height:49px}
+.snMenu{grid-template-columns:repeat(4,minmax(0,1fr))}
+.snMenu button{font-weight:500}
+.snMeta{color:var(--frost)}
+.snMeta button{background:none;color:#c2d4d7;border:0;padding:0 6px;font-weight:500;min-height:36px}
+.snMeta button:hover{color:var(--amber)}
+.snReplay .snSuggestion{margin-top:15px}
+#sheet:has(.snPlan){width:min(480px,96vw)}
+.snPlan .snMap{border:1px solid var(--wire);border-radius:4px}
+.snPlan p{color:#fbcc79}
+.snPlan .snNode{width:55px;height:45px;gap:0}
+.snPlan .snNode b{font-size:13px}
+.snPlan .snSub{margin:10px 0}
+.snPlan small{display:block}
+@media(min-width:881px) and (max-height:815px){
+ #stage:has(.snPlay){padding-block:12px}
+ .snPlay{width:min(950px,100%)}
+ .snLayout{grid-template-columns:minmax(0,1.35fr) minmax(343px,1fr)}
+ .snConsole{gap:9px}
+ .snBar{margin-bottom:8px}
+ .snTicker,.snKey{padding-block:8px}
+ .snRadio,.snControl{padding:13px}
+}
+@media(max-width:880px){
+ .snPlay{width:min(560px,100%)}
+ .snLayout{display:flex;flex-direction:column;gap:9px}
+ .snLayout>section{width:100%}
+ .snConsole{gap:8px}
+ .snBar{margin-bottom:9px}
+ .snBoard .snTicker{padding:8px 13px}
+ .snKey{padding:8px 4px}
+ .snHero{padding:36px 28px}
+ .snTicket .snTip{font-size:13px}
+ button.snTicket{padding:13px 12px 0}
+ .snHero p{max-width:340px}
+ .snRadio,.snControl{padding:12px 16px}
+ .snTools+.snRoute{margin-top:9px}
+ .snInstruction{min-height:36px;padding:4px 0 8px}
+ .snGo button{min-height:45px}
+ .snMap .snNode{width:60px;height:51px}
+ .snMap.snRows4 .snNode{min-height:44px}
+ #stage:has(.snPlay){padding:10px 0 20px}
+}
+@media(max-width:640px){
+ #stage:has(.snWrap){padding:10px 0 20px}
+ .snHero,.snReport .snHero{padding:clamp(110px,30vw,175px) 18px 18px;background:linear-gradient(0deg,#071014fb 4%,#0a151cc7 45%,transparent 89%),url(snow.webp) 59% top/auto 83% no-repeat,#071014}
+ .snHero h1{font-size:42px;margin:3px 0}
+ .snHero h2{margin-top:5px;font-size:26px}
+ .snHero p{font-size:14px;margin:4px 0 14px}
+ .snHero .tag{font-size:12px}
+ .snHero b{font-size:14px}
+ .snHero button{font-size:14px;padding:8px 11px}
+ .snTickets{grid-template-columns:1fr;gap:8px}
+ button.snTicket{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:3px 10px;padding:12px 14px}
+ .snTicket .snCap{grid-column:1/-1}
+ .snTicket>b{font-size:19px;margin:0}
+ .snTicket .snTail{font-size:13px;border:0;grid-area:2 / 2;text-align:right;padding:3px 0;align-self:center;margin:auto 0}
+ .snTail:before,.snTail:after{display:none}
+ .snTicket .snTip{grid-column:1/-1;margin:0;font-size:13px}
+ .snFoot{gap:6px;margin-top:12px}
+ .snFoot button{font-size:13px;padding:6px 10px}
+ .snSub{margin:12px 0 9px}
+ .snSub h2{font-size:19px}
+ .snReport .snLog,.snLog{font-size:14px}
+ .snBar button{padding:6px 13px}
+ .snBar small{font-size:12px}
+ .snRadio,.snControl{padding:10px 12px}
+ .snRadio strong{font-size:16px}
+ .snRadio p,.snPlay .snRisk{font-size:14px;line-height:1.55;margin-top:3px}
+ .snKey{font-size:12px;padding:7px 3px}
+ .snGo button{font-size:15px}
+ .snInstruction,.snTools button,.snMenu button,.snMeta,.snMeta button{font-size:13px}
+ .snRoute{font-size:17px;grid-template-columns:1fr 44px 1fr}
+ .snRoute strong{font-size:16px}
+ .snTools+.snRoute{margin-top:6px}
+ .snGo button,.snMenu button,.snTools button{min-height:42px}
+ .snChances{font-size:12px;gap:5px}
+ .snMap .snNode{width:56px;height:48px}
+ .snMap.snCols4 .snNode{width:51px;height:44px;gap:0}
+ .snMap .snNode b{font-size:13px}
+ .snMap .snNode span{height:18px;font-size:12px}
+ .snMap .snNode i{width:19px;height:19px;right:-7px;top:-8px;font-size:13px}
+ .snNode .snIcon{width:17px;height:17px}
+ .snTicker{gap:4px;font-size:13px}
+ .snTicker strong{font-size:13px}
+ .snRounds{gap:3px}
+ .snRounds span{height:18px;min-width:14px;font-size:11px;line-height:16px}
+ .snAdvice{font-size:13px;padding:7px 12px}
+ #sheet:has(.snPlan){padding:13px}
+ #sheet .snPlan p{font-size:13px;margin:8px 0}
+ #sheet .snPlan small{font-size:12px}
+}
+@media(max-width:370px){
+ .snMap.snCols4 .snNode{width:45px;height:42px}
+ .snMap .snNode b{font-size:12px}
+ .snMap .snNode i{width:16px;height:16px;right:-6px;top:-7px;font-size:11px}
+ .snBoard .snTicker{padding:7px}
+ .snKey .snIcon{width:15px;height:15px}
+ .snTicker,.snTicker strong,.snInstruction,.snMenu button,.snMeta{font-size:12px}
+ .snRounds span{min-width:12px}
+ .snTools svg{display:none}
+ .snRoute strong{font-size:15px}
+ .snHero p{font-size:13px}
+ .snMap.snRows4{aspect-ratio:1.12}
+ .snMap.snRows3.snCols4{min-height:206px}
+}
+@media(max-height:520px) and (min-width:690px){
+ .snPlay{width:100%}
+ .snLayout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(290px,1fr)}
+ .snMap.snCols4 .snNode{width:48px;height:44px}
+ .snRadio,.snControl{padding:9px}
+ .snRadio p,.snTools button,.snMenu button,.snInstruction{font-size:12px}
+ .snTools svg{display:none}
+ .snTicker{font-size:13px}
+ .snRounds span{min-width:13px}
+}
+@media(max-width:680px) and (max-height:780px){
+ #stage:has(.snPlay){padding-top:5px}
+ .snBar{margin-bottom:5px}
+ .snBar small{display:none}
+ .snKey{padding:4px 2px}
+ .snBoard .snTicker{padding-block:5px}
+ .snBoard .snMap{max-height:clamp(226px,36svh,286px)}
+ .snBoard .snMap.snRows4{max-height:clamp(247px,38svh,292px)}
+ .snLayout,.snConsole{gap:6px}
+ .snRadio,.snControl{padding:7px 10px}
+ .snRadio strong{font-size:15px}
+ .snRadio p,.snPlay .snRisk{font-size:13px;line-height:1.45;margin:1px 0 0}
+ .snTools+.snRoute{margin-top:3px}
+ .snInstruction{min-height:28px;padding:3px 0 6px}
+ .snRoute,.snRoute strong{font-size:15px}
+}
+@media(max-width:680px) and (max-height:690px){
+ .snReadout>div:first-child{display:inline-flex;vertical-align:middle;gap:4px;margin-right:8px}
+ .snReadout p{display:inline}
+ .snReadout{font-size:13px;line-height:1.5}
+ .snPlay .snRisk{font-size:12px;padding:0 4px}
+ .snKey{padding:2px}
+ .snLayout,.snConsole{gap:4px}
+ .snReadout,.snControl{padding-block:5px}
+ .snMap.snRows4 .snNode{height:40px;min-height:40px;box-shadow:0 0 0 1px #0e1e23}
+ .snMap.snRows4 .snCan{box-shadow:0 0 0 1px #0b2228,0 0 0 3px #6bc7bd}
+ .snMap.snRows4 .snChosen{box-shadow:0 0 0 1px #1c2a28,0 0 0 3px var(--amber)}
+ .snMap.snRows4 .snNode i{right:-5px;top:-4px}
+ .snRadio strong{font-size:14px;line-height:1.4}
+ .snRadio .snIcon{width:15px;height:16px}
+ .snRadio p{margin-top:0}
+ .snGo button,.snMenu button,.snTools button{min-height:40px}
+}
