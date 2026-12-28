@@ -52,6 +52,7 @@ const RailDates=(()=>{
   return Math.sign(a[0]-b[0] || b[1]+b[2]-a[1]-a[2] || b[3]-a[3]);
  }
  function shareLink(issue,row){
+  if(issue.craft)return publicGame+'?craft='+issue.craft+(row?'#vs='+pack(row):'');
   if(issue.daily)return publicGame+'?daily=1&date='+issue.day;
   if(issue.match)return publicGame+'?match='+issue.match+(row?'#vs='+pack(row):'');
   return publicGame;

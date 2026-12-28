@@ -16,6 +16,8 @@ const Hall=(()=>{
   party:['谁没车票','3–8 人同机 · 秘密投票','M15 8a3 3 0 1 1-6 0 3 3 0 1 1 6 0M6 20v-2a6 5 0 0 1 12 0v2zM18 5q5 3 0 6M6 5q-5 3 0 6M2 18v-2q0-2 3-3m14 0q3 1 3 3v2'],
   claim:['第零站','失物招领 · 追查冒领者','M3 4h18v16H3zM3 12h18M9 8h6M9 16h6'],
   cards:['暗格牌局','五站调查 · 出牌取证','M7 3h13v17H7zM4 6v15h12M13.5 7l3 4.5-3 4.5-3-4.5z'],
+  studio:['证词工坊','编写三节谜题 · 生成题票','M4 20L5 15L17 3L21 7L9 19ZM14 6L18 10M5 15L9 19M14 20H21'],
+  wsShelf:['工坊题匣','收藏、改编或继续手作题','M3 8H21V20H3ZM5 8V4H19V8M9 12H15M12 12V15'],
   school:['夜班实训','读懂证词 · 互动带教','M2 5q5-2 10 1 5-3 10-1v14q-5-2-10 1-5-3-10-1zM12 6v14'],
   casebook:['十二宗疑案','反向录音 · 找出真话','M2 5h8l2 3h10v12H2zM6 12h10M6 16h5'],
   calendar:['值班日历','复盘与补题 · 连续记录','M3 5h18v16H3zM3 10h18M7 3v4m10-4v4M7 14h2m3 0h2m3 0h1M7 17h2m3 0h2'],
@@ -32,10 +34,10 @@ const Hall=(()=>{
  };
  const groups=[
   ['站台',['patrol','detect','claim','cards','checkpoint','watch','journey','story','vigil','mirror','duo','party']],
-  ['推理',['detect','school','snow','calendar','cgDuel','casebook','cards','claim','mirror']],
+  ['推理',['detect','school','studio','wsShelf','snow','calendar','cgDuel','casebook','cards','claim','mirror']],
   ['现场',['snow','patrol','yard','watch','checkpoint','vigil','journey','zero','claim']],
   ['剧情',['snow','story','claim','mirror','zero','journey','patrol']],
-  ['多人',['cgDuel','duo','party','yard','claim','journey']],
+  ['多人',['cgDuel','studio','wsShelf','duo','party','yard','claim','journey']],
   ['常玩',[]]
  ];
  const icon=path=>'<svg viewBox="0 0 24 24" class="hallIcon" aria-hidden="true"><path d="'+path+'"/></svg>';
@@ -65,6 +67,11 @@ const Hall=(()=>{
     id='cgDuel';suffix='?match='+code;prefix=code+' ';
    }
    return [{id,title:id==='calendar'?'每日谜题':lines[id][0],label:prefix+classicLabel(s.level),url:'classic.html'+suffix}];
+  }
+  if(key.startsWith(RailStudio.key)&&smallNum(s.level,3)&&['play','result'].includes(s.phase)){
+   const code=key.slice(RailStudio.key.length);
+   if(!RailStudio.decode(code))return [];
+   return [{id:'wsShelf',title:'工坊题',label:RailStudio.label(code)+' '+classicLabel(s.level),url:'classic.html?craft='+code}];
   }
   const slot=key.slice('night-express-'.length);
   if(/^snow-[0-5]$/.test(slot)&&s.version===1&&D.code(s.code)&&!s.ended&&smallNum(s.level,3)&&Array.isArray(s.path)&&s.path.length<9){
@@ -104,7 +111,7 @@ const Hall=(()=>{
   try{
    for(let i=0;i<localStorage.length;i++){
     const k=localStorage.key(i);
-    if(k?.startsWith(D.datePrefix)||k?.startsWith(D.matchPrefix))keys.add(k);
+    if(k?.startsWith(D.datePrefix)||k?.startsWith(D.matchPrefix)||k?.startsWith(RailStudio.key))keys.add(k);
    }
   }catch{}
   const order=[...new Set([...D.recent().filter(k=>keys.has(k)),...keys])];
@@ -207,7 +214,7 @@ const Hall=(()=>{
   page('home','夜间调度室','<section class="poster hallPoster">'+
    '<div class="tag">K731　/　23:47　·　雾港线</div><h1>末班车<span class="stamp">查无此人</span></h1>'+
    '<p>上车的有十五个人。下车的，未必都是人。</p>'+
-   feature()+'<div class="hallLinks">'+label+more+'</div>'+
+   feature()+'<div class="hallLinks">'+label+'<button class="hallCraft" data-do="studio">证词工坊</button>'+more+'</div>'+
    '<button class="hallExpress" data-do="snow"><span><small>北线调度室　/　新线路</small><b>雪线回声</b><em>驾驶巡逻车，追踪雪中的红伞　→</em></span></button>'+
    tabs()+'<div class="hallGrid" id="hallMenu">'+grid()+'</div>'+
    '<div class="facts"><button data-do="archive">档案与隐藏关　→</button><button data-do="medals"><span>异常 '+progress.found.length+' / 15</span></button></div>'+

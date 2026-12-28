@@ -7,8 +7,8 @@ const RailTicket=(()=>{
   const w=1080,h=1440;
   canvas.width=w;canvas.height=h;
   const ctx=canvas.getContext('2d');
-  const perfect=D.good(row)===3,late=row[4]>=780;
-  const photo=new Image();photo.src=(late?'vault':perfect?'dawn':'night')+'.webp';
+  const invitation=!!issue.craft&&!row,perfect=!invitation&&D.good(row)===3,late=!invitation&&row[4]>=780;
+  const photo=new Image();photo.src=(invitation?'printer':late?'vault':perfect?'dawn':'night')+'.webp';
   await Promise.all([photo.decode().catch(()=>{}),document.fonts?.ready]);
   const cream='#f2e5c8',mint='#a5e5d2',ink='#202c29',rust='#a43d2d',sand='#d9c7a1';
   const font='system-ui,"PingFang SC","Microsoft YaHei",sans-serif';
@@ -42,26 +42,26 @@ const RailTicket=(()=>{
   ctx.save();ctx.translate(620,264);ctx.rotate(.07);
   ctx.lineWidth=5;ctx.strokeStyle='#f67250';ctx.strokeRect(-29,-91,58,182);
   Array.from('查无此人').forEach((s,j)=>text(s,0,j*42-48,34,'#fc835e',800,'center',serif));ctx.restore();
-  text(late?'列车停在了地图之外。':perfect?'所有人都赶上了天亮。':'站台上，脚步声又多了一道。',100,493,40,cream,650,'left',serif);
-  const heading=issue.daily?'每日谜题':issue.match?'同题挑战':'经典值班';
-  const code=issue.daily?issue.day:issue.match?'NO. '+issue.match:'K731';
+  text(invitation?'十五位乘客，只有五个人在说谎。':late?'列车停在了地图之外。':perfect?'所有人都赶上了天亮。':'站台上，脚步声又多了一道。',100,493,40,cream,650,'left',serif);
+  const heading=issue.craft?(invitation?'工坊邀请票':'工坊题'):issue.daily?'每日谜题':issue.match?'同题挑战':'经典值班';
+  const code=issue.craft?RailStudio.label(issue.craft):issue.daily?issue.day:issue.match?'NO. '+issue.match:'K731';
   text(heading,99,677,52,ink,800,'left',serif);
   text(code,978,675,45,rust,700,'right','monospace');
   rule(715);
-  D.parts(row[1]).forEach((ok,i)=>{
+  (invitation?[true,true,true]:D.parts(row[1])).forEach((ok,i)=>{
    const x=100+300*i;
    rect(x,757,280,153,ok?'#23443e':'#893c30');
    text('0'+(i+1)+'　车厢',x+140,810,31,ok?mint:'#ffd1b4',600,'center');
-   text(ok?'安全':'失守',x+140,875,45,'#fff0d6',700,'center',serif);
+   text(invitation?(i?'两名伪人':'一名伪人'):ok?'安全':'失守',x+140,875,45,'#fff0d6',700,'center',serif);
   });
-  text('推演 '+row[2]+' 次　／　'+(row[3]?'已测温':'未测温'),100,995,36,ink);
-  text(D.elapsed(row),978,997,46,ink,700,'right','monospace');
+  text(invitation?'每节一次推演　／　全程一次联测':'推演 '+row[2]+' 次　／　'+(row[3]?'已测温':'未测温'),100,995,36,ink);
+  text(invitation?'23:47':D.elapsed(row),978,997,46,ink,700,'right','monospace');
   rule(1060,[16,14]);
   for(const x of [40,1040]){
    ctx.beginPath();ctx.arc(x,1060,28,0,2*Math.PI);ctx.fillStyle='#0a1515';ctx.fill();
   }
-  text('正确 '+D.good(row)+' / 3',100,1199,68,rust,800,'left',serif);
-  text(issue.match?'扫码接下我的挑战':issue.daily?'扫码挑战这一天的谜题':'扫码登上另一趟末班车',100,1283,40,ink);
+  text(invitation?'请查验车票':'正确 '+D.good(row)+' / 3',100,1199,68,rust,800,'left',serif);
+  text(issue.craft?'扫码解开这套手作题':issue.match?'扫码接下我的挑战':issue.daily?'扫码挑战这一天的谜题':'扫码登上另一趟末班车',100,1283,40,ink);
   text('PASSIVEZ.GITHUB.IO / ZHOU / LAST-TRAIN',100,1341,23,'#73674d',500,'left','monospace');
   rect(743,1107,245,245,sand);TicketQR.print(ctx,D.shareLink(issue,row),753,1117,5);
   return canvas;
@@ -77,11 +77,11 @@ const RailTicket=(()=>{
    image.id='ticketPicture';
    image.src=canvas.toDataURL('image/png');
    view.append(image);
-   const name='K731-'+(issue.match||issue.day)+'-'+D.good(row)+'.png';
+   const name='K731-'+(issue.craft?RailStudio.label(issue.craft):issue.match||issue.day)+'-'+D.good(row)+'.png';
    const save=document.createElement('a');
    save.id='saveTicket';save.href=image.src;save.download=name;save.textContent='保存图片';
    root.lastElementChild.append(save);
-   status.textContent='可以长按车票保存。'+(issue.match?'扫码打开同题挑战，完成后对照成绩。':issue.daily?'扫码打开同一天的谜题。':'扫码进入随机值班。');
+   status.textContent='可以长按车票保存。'+(issue.craft?'扫码玩同一套工坊题，交卷后对照成绩。':issue.match?'扫码打开同题挑战，完成后对照成绩。':issue.daily?'扫码打开同一天的谜题。':'扫码进入随机值班。');
    if(navigator.share&&navigator.canShare&&typeof File!=='undefined'){
     canvas.toBlob(blob=>{
      if(!blob||!view.isConnected)return;
