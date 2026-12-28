@@ -16,6 +16,7 @@ const Cases=(()=>{
    ['同题挑战','用班次号邀请朋友',actions.cgDuel],
    ['夜班实训','六节短课与三场演练',actions.school],
    ['十二宗疑案','反向录音与分步提示',catalog],
+   ['剪接室','录音错位，找回证词的主人',actions.splice],
    ['证词工坊','编写证词，分享手作题',actions.studio],
    ['工坊题匣','我的作品与挑战记录',actions.wsShelf]
   ];

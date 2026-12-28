@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright, expect
 import os, re, shutil
 
 
-def answer(lines, quota):
+def possible(lines, quota):
     def matches(speaker, words, fake):
         ids = [int(s) for s in re.findall(r'0(\d)\s*号', words)]
         n = sum(i in fake for i in ids)
@@ -26,8 +26,12 @@ def answer(lines, quota):
         else:
             value = (n == int(re.search(r'有(\d)名', words)[1])) != ('并非' in words)
         return value != (speaker in fake)
-    valid = [p for p in combinations(range(1, 6), quota)
-             if all(matches(i, words, p) for i, words in enumerate(lines, 1))]
+    return [p for p in combinations(range(1, 6), quota)
+            if all(matches(i, words, p) for i, words in enumerate(lines, 1))]
+
+
+def answer(lines, quota):
+    valid = possible(lines, quota)
     assert len(valid) == 1, (lines, valid)
     return valid[0]
 

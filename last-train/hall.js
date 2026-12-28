@@ -4,6 +4,7 @@ const Hall=(()=>{
  const D=RailDates;
  const lines={
   detect:['经典值班','三节车厢 · 找出伪人','M5 4h14v16H5zM9 9h6M9 13h4M9 17h6'],
+  splice:['剪接室','归还错位证词 · 第六声道','M3 4h18v16H3zM6 17h12M10 11a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM19 11a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM7.5 13.5h9'],
   snow:['雪线回声','驾驶巡逻车 · 换轨追踪','M12 1v22M3 6l18 12M3 18L21 6M8 3l4 3 4-3M8 21l4-3 4 3M3 11l4-2-1-5M21 13l-4 2 1 5'],
   patrol:['地下夜巡','第一人称 · 双面取证','M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0'],
   checkpoint:['检票口','逐人盘查 · 三夜二十人','M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4zM15 5v2m0 3v4m0 3v2M7 9h4M7 13h2'],
@@ -34,10 +35,10 @@ const Hall=(()=>{
  };
  const groups=[
   ['站台',['patrol','detect','claim','cards','checkpoint','watch','journey','story','vigil','mirror','duo','party']],
-  ['推理',['detect','school','studio','wsShelf','snow','calendar','cgDuel','casebook','cards','claim','mirror']],
+  ['推理',['detect','splice','school','studio','wsShelf','snow','calendar','cgDuel','casebook','cards','claim','mirror']],
   ['现场',['snow','patrol','yard','watch','checkpoint','vigil','journey','zero','claim']],
-  ['剧情',['snow','story','claim','mirror','zero','journey','patrol']],
-  ['多人',['cgDuel','studio','wsShelf','duo','party','yard','claim','journey']],
+  ['剧情',['splice','snow','story','claim','mirror','zero','journey','patrol']],
+  ['多人',['cgDuel','studio','wsShelf','splice','duo','party','yard','claim','journey']],
   ['常玩',[]]
  ];
  const icon=path=>'<svg viewBox="0 0 24 24" class="hallIcon" aria-hidden="true"><path d="'+path+'"/></svg>';
@@ -47,7 +48,7 @@ const Hall=(()=>{
   return Array.isArray(a)?[...new Set(a.filter(valid))]:[];
  };
  const classicLabel=level=>'第 '+(level+1)+' 节';
- const source=['patrol-v1','yard-run','gate','tapes','cards','trip','sixth','mirror','two','zero','cases-v1','claim-story','claim-free',...Array.from({length:6},(_,i)=>'snow-'+i),...Array.from({length:9},(_,i)=>'lesson-'+i)];
+ const source=['patrol-v1','yard-run','gate','tapes','cards','trip','sixth','mirror','two','zero','cases-v1','claim-story','claim-free',...Array.from({length:10},(_,i)=>'splice-'+i),...Array.from({length:6},(_,i)=>'snow-'+i),...Array.from({length:9},(_,i)=>'lesson-'+i)];
  let tab=0,saves=[],picker=false;
  const smallNum=(x,n=100)=>Number.isInteger(x)&&x>=0&&x<n;
  function progressFor(key){
@@ -74,6 +75,10 @@ const Hall=(()=>{
    return [{id:'wsShelf',title:'工坊题',label:RailStudio.label(code)+' '+classicLabel(s.level),url:'classic.html?craft='+code}];
   }
   const slot=key.slice('night-express-'.length);
+  if(/^splice-[0-9]$/.test(slot)&&s.version===1&&D.code(s.code)&&['play','review'].includes(s.phase)){
+   const i=Number(slot.slice(-1));
+   return simple('splice',i<9?'第 '+(i+1)+' 卷':'加班 · '+s.code,'spOpen:'+i);
+  }
   if(/^snow-[0-5]$/.test(slot)&&s.version===1&&D.code(s.code)&&!s.ended&&smallNum(s.level,3)&&Array.isArray(s.path)&&s.path.length<9){
    const line=Number(slot.slice(-1));
    return simple('snow',(line<3?'故事':Number(s.code))+' · 第 '+(s.level+1)+' 段','snResume:'+line);
@@ -215,7 +220,8 @@ const Hall=(()=>{
    '<div class="tag">K731　/　23:47　·　雾港线</div><h1>末班车<span class="stamp">查无此人</span></h1>'+
    '<p>上车的有十五个人。下车的，未必都是人。</p>'+
    feature()+'<div class="hallLinks">'+label+'<button class="hallCraft" data-do="studio">证词工坊</button>'+more+'</div>'+
-   '<button class="hallExpress" data-do="snow"><span><small>北线调度室　/　新线路</small><b>雪线回声</b><em>驾驶巡逻车，追踪雪中的红伞　→</em></span></button>'+
+   '<div class="hallFeatures"><button class="hallExpress hallTape" data-do="splice"><span><small>第六声道　/　新故事</small><b>剪接室</b><em>找回录音的主人</em></span></button>'+
+   '<button class="hallExpress" data-do="snow"><span><small>北线调度室　/　追踪</small><b>雪线回声</b><em>截获雪中红伞</em></span></button></div>'+
    tabs()+'<div class="hallGrid" id="hallMenu">'+grid()+'</div>'+
    '<div class="facts"><button data-do="archive">档案与隐藏关　→</button><button data-do="medals"><span>异常 '+progress.found.length+' / 15</span></button></div>'+
    '</section><div class="hallTools"><button data-do="covers">'+icon(lines.covers[2])+'换封面</button>'+

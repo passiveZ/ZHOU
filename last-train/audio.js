@@ -7,7 +7,7 @@ const Soundscape=(()=>{
  try{Object.assign(mix,JSON.parse(localStorage.getItem(key)))}catch{}
  const tracks={};
  const levels={station:[.18,1],cabin:[.55,.95],moving:[1,.33],silent:[0,0]};
- const atStation=['snow','snow0','snow1','snow2','snowReview','snowEnd','snowFinal','patrol','patrolEnd','patrolRun','school','schoolEnd','calendar','home','claim','claim0','claim1','claim2','claim3','claim4','journey','archive','zero','zeroEnd','story','storyEnd','party','partyEnd','secret','duo','duoPlay','duoEnd'];
+ const atStation=['splice','splice0','splice1','splice2','spliceReport','spliceFinal','snow','snow0','snow1','snow2','snowReview','snowEnd','snowFinal','patrol','patrolEnd','patrolRun','school','schoolEnd','calendar','home','claim','claim0','claim1','claim2','claim3','claim4','journey','archive','zero','zeroEnd','story','storyEnd','party','partyEnd','secret','duo','duoPlay','duoEnd'];
  const lines=[
    '各位旅客，这是今晚最后一趟车。请看一看，你身边的人。',
    '请出示车票，依次接受查验。请勿遮挡面部。',
@@ -29,14 +29,18 @@ const Soundscape=(()=>{
    '雪线封闭。在风雪盖住脚印前，找到那把红伞。',
    '隧道里的回声听不远。必要时，拉下红闸，让它停一轮。',
    '前方有暴雪。还能加速一次。',
-   '末班车已安全通过。值班员，辛苦了。把那把伞留在车上吧。'
+   '末班车已安全通过。值班员，辛苦了。把那把伞留在车上吧。',
+   '剪接室收到五段录音。请注意，没有人会说出自己的座位号。',
+   '听，录音里还有别的声音。请对照座位图。',
+   '最后五段录音，请查明每一段的主人。',
+   '录音已经接好。值班员，最后这句，是你说的吗？'
  ];
  const caption=document.createElement('div');
  caption.className='caption';
  caption.setAttribute('role','status');
  document.body.append(caption);
  let pa=null,captionTimer,spoken=new Set();
- const channel=()=>({home:0,check:1,watch:2,live:3,story:6,cabin:6,mirror:7,moving:0,car0:8,car1:9,car2:10,midnight:11,claim0:12,claim1:13,claim2:14,claim3:15,claim4:16,snow0:17,snow1:18,snow2:19,snowFinal:20})[place];
+ const channel=()=>({home:0,check:1,watch:2,live:3,story:6,cabin:6,mirror:7,moving:0,car0:8,car1:9,car2:10,midnight:11,claim0:12,claim1:13,claim2:14,claim3:15,claim4:16,snow0:17,snow1:18,snow2:19,snowFinal:20,splice0:21,splice1:22,splice2:23,spliceFinal:24})[place];
  function clearSpeech(){
    if(pa){pa.pause();pa=null}
    caption.textContent='';clearTimeout(captionTimer);
@@ -46,7 +50,7 @@ const Soundscape=(()=>{
    clearSpeech();
    spoken.add(id);
    caption.textContent='广播　'+lines[id];
-   const showFor=[6800,6700,4200,5700,4500,2900,4700,6300,6650,7000,7750,5050,7040,7860,7120,5960,6310,5620,7370,3890,7920][id];
+   const showFor=[6800,6700,4200,5700,4500,2900,4700,6300,6650,7000,7750,5050,7040,7860,7120,5960,6310,5620,7370,3890,7920,7180,5300,4860,7000][id];
    captionTimer=setTimeout(clearSpeech,showFor+800);
    if(mix.voice>0){
     pa=new Audio('ann'+id+'.mp3');
@@ -127,6 +131,12 @@ const Soundscape=(()=>{
    el.currentTime=0;
    el.play().catch(()=>{});
  }
+ function audition(name,gain=1){
+   if(!enabled)set(true);
+   clearSpeech();
+   for(const id of ['glassbell','ticker','whistle','reels'])tracks[id]?.pause();
+   effect(name,gain);
+ }
  function settings(){
    const names={railbed:'列车',storm:'雨声',effects:'交互和警报',voice:'列车广播'};
    popup('声音设置',Object.keys(names).map(k=>'<label class="row">'+names[k]+'<input type="range" style="width:47%;margin-left:auto" min="0" max="100" data-vol="'+k+'" value="'+mix[k]+'"><output>'+mix[k]+'</output></label>').join('')+'<p>音量会保留。每次重新打开页面时声音默认关闭。</p>',[[enabled?'全部静音':'开启声音',()=>set(!enabled)],['完成']]);
@@ -144,7 +154,7 @@ const Soundscape=(()=>{
  window.addEventListener('pagehide',stop);
  window.addEventListener('pageshow',resume);
  function radio(){
-   const labels=['末班车','请出示车票','监控室','夜班开始','东海岸','多出的乘客','同名者','镜子','计数证词','自指证词','条件证词','零点广播','寄存处','第二批旅客','不要回头','空抽屉','红色信号','雪线封闭','隧道红闸','前方暴雪','留在车上'];
+   const labels=['末班车','请出示车票','监控室','夜班开始','东海岸','多出的乘客','同名者','镜子','计数证词','自指证词','条件证词','零点广播','寄存处','第二批旅客','不要回头','空抽屉','红色信号','雪线封闭','隧道红闸','前方暴雪','留在车上','剪接室','背景声','五段录音','最后一句'];
    popup('车站广播','<p>选择一条回放。播放会开启声音，广播音量沿用当前设置。</p><div class="ballot" id="program">'+labels.map((v,i)=>'<button data-n="'+i+'">'+v+'</button>').join('')+'</div><p id="subtitle"></p>',[['停止播放',clearSpeech]]);
    document.getElementById('program').onclick=e=>{
      if(!e.target.dataset.n)return;
@@ -155,5 +165,5 @@ const Soundscape=(()=>{
    };
    document.getElementById('sheet').addEventListener('close',clearSpeech,{once:true});
  }
- return {line:id=>lines[id],cue,knock,settings,announce,place:change,radio,effect};
+ return {line:id=>lines[id],cue,knock,settings,announce,place:change,radio,effect,audition};
 })();
