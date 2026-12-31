@@ -173,3 +173,20 @@
  .hallTile.hallGold{background:linear-gradient(105deg,#172322f5,#121c1de3);border-color:#46534f}
  .hallTile.hallGold .hallIcon{color:#93ab9f}
 }
+.hallShadow,.hallShadow:hover{border-color:#c49656;background:linear-gradient(90deg,#111817ed,#1818159e 42%,#27160a20),url(shadow.webp) 92% 56%/cover}
+.hallShadow:hover{border-color:#ffdb97}
+.hallExpress.hallShadow small,.hallExpress.hallShadow em{color:#ffdb9e}
+@media(min-width:861px){
+ .hallFeatures .hallExpress{padding-block:12px}
+}
+@media(max-width:860px){
+ .hallFeatures{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .hallFeatures .hallExpress{padding-inline:8px}
+ .hallExpress b{font-size:18px;letter-spacing:1px}
+}
+@media(max-width:385px){
+ .hallFeatures{gap:5px}
+ .hallFeatures .hallExpress{padding:6px}
+ .hallExpress b{font-size:16px}
+ .hallExpress em{font-size:11px}
+}

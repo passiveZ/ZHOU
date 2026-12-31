@@ -4,6 +4,7 @@ const Hall=(()=>{
  const D=RailDates;
  const lines={
   detect:['经典值班','三节车厢 · 找出伪人','M5 4h14v16H5zM9 9h6M9 13h4M9 17h6'],
+  shadow:['无影站台','旋转站台 · 灯下查验','M3 19h18L17 15H7zM12 15V9M6 9h12l-2-6H8zM3 11l-1 2m18-2 2 2M9 20v2m6-2v2'],
   splice:['剪接室','归还错位证词 · 第六声道','M3 4h18v16H3zM6 17h12M10 11a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM19 11a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM7.5 13.5h9'],
   snow:['雪线回声','驾驶巡逻车 · 换轨追踪','M12 1v22M3 6l18 12M3 18L21 6M8 3l4 3 4-3M8 21l4-3 4 3M3 11l4-2-1-5M21 13l-4 2 1 5'],
   patrol:['地下夜巡','第一人称 · 双面取证','M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0'],
@@ -35,10 +36,10 @@ const Hall=(()=>{
  };
  const groups=[
   ['站台',['patrol','detect','claim','cards','checkpoint','watch','journey','story','vigil','mirror','duo','party']],
-  ['推理',['detect','splice','school','studio','wsShelf','snow','calendar','cgDuel','casebook','cards','claim','mirror']],
-  ['现场',['snow','patrol','yard','watch','checkpoint','vigil','journey','zero','claim']],
-  ['剧情',['splice','snow','story','claim','mirror','zero','journey','patrol']],
-  ['多人',['cgDuel','studio','wsShelf','splice','duo','party','yard','claim','journey']],
+  ['推理',['detect','shadow','splice','school','studio','wsShelf','snow','calendar','cgDuel','casebook','cards','claim','mirror']],
+  ['现场',['shadow','snow','patrol','yard','watch','checkpoint','vigil','journey','zero','claim']],
+  ['剧情',['shadow','splice','snow','story','claim','mirror','zero','journey','patrol']],
+  ['多人',['cgDuel','shadow','studio','wsShelf','splice','duo','party','yard','claim','journey']],
   ['常玩',[]]
  ];
  const icon=path=>'<svg viewBox="0 0 24 24" class="hallIcon" aria-hidden="true"><path d="'+path+'"/></svg>';
@@ -48,7 +49,7 @@ const Hall=(()=>{
   return Array.isArray(a)?[...new Set(a.filter(valid))]:[];
  };
  const classicLabel=level=>'第 '+(level+1)+' 节';
- const source=['patrol-v1','yard-run','gate','tapes','cards','trip','sixth','mirror','two','zero','cases-v1','claim-story','claim-free',...Array.from({length:10},(_,i)=>'splice-'+i),...Array.from({length:6},(_,i)=>'snow-'+i),...Array.from({length:9},(_,i)=>'lesson-'+i)];
+ const source=['patrol-v1','yard-run','gate','tapes','cards','trip','sixth','mirror','two','zero','cases-v1','claim-story','claim-free',...Array.from({length:10},(_,i)=>'shadow-'+i),...Array.from({length:10},(_,i)=>'splice-'+i),...Array.from({length:6},(_,i)=>'snow-'+i),...Array.from({length:9},(_,i)=>'lesson-'+i)];
  let tab=0,saves=[],picker=false;
  const smallNum=(x,n=100)=>Number.isInteger(x)&&x>=0&&x<n;
  function progressFor(key){
@@ -75,6 +76,10 @@ const Hall=(()=>{
    return [{id:'wsShelf',title:'工坊题',label:RailStudio.label(code)+' '+classicLabel(s.level),url:'classic.html?craft='+code}];
   }
   const slot=key.slice('night-express-'.length);
+  if(/^shadow-[0-9]$/.test(slot)&&s.version===1&&D.code(s.code)&&['play','review'].includes(s.phase)){
+   const i=Number(slot.slice(-1));
+   return simple('shadow',i<9?'第 '+(i+1)+' 幕':'自由 · '+s.code,'shOpen:'+i);
+  }
   if(/^splice-[0-9]$/.test(slot)&&s.version===1&&D.code(s.code)&&['play','review'].includes(s.phase)){
    const i=Number(slot.slice(-1));
    return simple('splice',i<9?'第 '+(i+1)+' 卷':'加班 · '+s.code,'spOpen:'+i);
@@ -220,7 +225,8 @@ const Hall=(()=>{
    '<div class="tag">K731　/　23:47　·　雾港线</div><h1>末班车<span class="stamp">查无此人</span></h1>'+
    '<p>上车的有十五个人。下车的，未必都是人。</p>'+
    feature()+'<div class="hallLinks">'+label+'<button class="hallCraft" data-do="studio">证词工坊</button>'+more+'</div>'+
-   '<div class="hallFeatures"><button class="hallExpress hallTape" data-do="splice"><span><small>第六声道　/　新故事</small><b>剪接室</b><em>找回录音的主人</em></span></button>'+
+   '<div class="hallFeatures"><button class="hallExpress hallShadow" data-do="shadow"><span><small>立体推理　/　新故事</small><b>无影站台</b><em>灯下找伪人</em></span></button>'+
+   '<button class="hallExpress hallTape" data-do="splice"><span><small>第六声道　/　录音</small><b>剪接室</b><em>找回录音主人</em></span></button>'+
    '<button class="hallExpress" data-do="snow"><span><small>北线调度室　/　追踪</small><b>雪线回声</b><em>截获雪中红伞</em></span></button></div>'+
    tabs()+'<div class="hallGrid" id="hallMenu">'+grid()+'</div>'+
    '<div class="facts"><button data-do="archive">档案与隐藏关　→</button><button data-do="medals"><span>异常 '+progress.found.length+' / 15</span></button></div>'+
