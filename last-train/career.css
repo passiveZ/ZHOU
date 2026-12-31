@@ -56,3 +56,27 @@
  .medalSelect select{font-size:14px;padding:6px}
  .stampTrack{gap:2px}
 }
+.passChoice{padding:10px 14px;background:#1c2421;border:1px solid #536458;margin:12px 0;border-radius:5px}
+.passChoice p{font-size:14px;margin:5px 0}
+.passChoice>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 6px}
+.passChoice label{display:flex;gap:5px;align-items:center;font:14px monospace;min-height:40px;color:#f8d495}
+.passChoice input{width:18px;height:18px;margin:0;accent-color:#68aa9a}
+.passChoice label:has(:disabled){color:var(--soft)}
+#passDelta .row{justify-content:space-between}
+@media(max-width:640px){
+ .stampTrack{display:grid;grid-template-columns:repeat(30,1fr);gap:3px}
+ .rankHeader h2{font-size:19px}
+ .rankHeader strong{font-size:13px}
+ .passportGrid{column-gap:10px}
+ .passportGrid b{font-size:14px}
+}
+.rankHeader{display:flow-root}
+.stampLink{float:right;margin-left:10px}
+.stampLink button{color:#ffdfac;font-size:13px;min-height:36px;padding:5px 10px;background:#15201fde;border-color:#a9894c}
+#certificate img{display:block;margin:auto;max-width:100%;width:auto;max-height:min(580px,55svh)}
+#certStatus{font-size:14px}
+@media(max-width:480px){
+ .rankHeader>small{font-size:12px}
+ .stampLink button{padding:3px 7px;font-size:12px}
+ .stampLink{margin-left:6px}
+}

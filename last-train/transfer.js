@@ -3,7 +3,7 @@
  const P=Passbook,btn=railButton;
  const key=k=>k==='classic'?'last-train-v1-best':root+k;
  const read=(k,empty)=>JSON.parse(localStorage.getItem(key(k)))??empty;
- let incoming=null;
+ let incoming=null,previewed='',accepted=[];
  function snapshot(){
   const v=P.collect(read);
   if(!P.valid(v,Yard.decode))throw Error('invalid local record');
@@ -17,7 +17,10 @@
   ['录像最高分',p.watch[0]],['主线夜巡通关',p.night[0]+p.night[1]],['图纸室通关',p.yard[0]],
   ['暗格最高分',p.cards[0]],['暗格通关',p.cards[1]],['第零站最高分',p.claim[1]],['第零站结局',p.claimEnds.length],
   ['归还物品',p.relics.length],['实训星级',p.school.reduce((n,v)=>n+v,0)],
-  ['每日题完成',p.puzzles.length],['同题挑战',p.races.length]
+  ['每日题完成',p.puzzles.length],['同题挑战',p.races.length],
+  ['雪线星级',p.snow[0]+p.snow[1]+p.snow[2]],['截获红伞',p.snow[3]],['三星截获',p.snow[4]],
+  ['工坊作品',p.works.length],['工坊答对车厢',p.studio[0]],['独立全对',p.studio[1]],
+  ['剪接室星级',p.splice.reduce((n,v)=>n+v,0)],['第六声道尾声',p.spliceEnds.length]
  ];
  const message=t=>{$('transferStatus').textContent=t};
  function book(){
@@ -31,8 +34,8 @@
    '<p>在旧设备下载成绩文件或复制内容，到新设备打开「档案 → 成绩迁移」，选择文件或粘贴内容，先预览再合并。</p>'+
    '<div class="passport"><section><h3>本机收藏与纪录</h3><div class="passportGrid">'+metrics+'</div>'+
    '<div class="actions">'+btn('saveRecord','下载成绩文件','on')+btn('copyRecord','复制成绩')+'</div>'+
-   '<p>仅在浏览器本地处理。只带走收藏、成就和成绩。未完对局、图纸草稿、昵称、声音偏好及封面选择保留在原设备。</p></section>'+
-   '<section><h3>从另一台设备合并</h3><p>兼容第一版成绩文件。收藏取并集，每项最高分、星级、累计次数取较高值。重复导入不会叠加次数。最多保留 30 张挑战图的个人纪录。</p>'+
+   '<p>仅在浏览器本地处理。随身文件含成绩、成就、收藏与已收录的工坊作品。未完对局、草稿、昵称、声音偏好及封面选择保留在原设备。</p></section>'+
+   '<section><h3>从另一台设备合并</h3><p>支持第一、二、三版成绩文件。收藏取并集，各项得分、星级与次数取较高值。重复导入不会叠加次数。最多保留 30 张挑战图的个人纪录和 24 套工坊作品。</p>'+
    '<p>同一天或同一班次优先保留本机成绩。只迁移成绩摘要和出勤记录，原始推理过程保留在原设备。</p>'+
    '<label class="filePicker">选择成绩文件<input aria-label="选择成绩文件" id="recordFile" type="file" accept=".json,application/json,text/plain"></label>'+
    '<textarea id="recordText" aria-label="粘贴成绩" spellcheck="false" placeholder="或在这里粘贴整份成绩…" rows="5" maxlength="'+P.limit+'"></textarea>'+
@@ -71,8 +74,8 @@
   try{await navigator.clipboard.writeText(data);if($('transferStatus'))message('成绩已复制。只粘贴给自己使用的设备。')}
   catch{fallback(data)}
  }
- function combined(old){
-  const result=P.combine(old,incoming);
+ function combined(old,works){
+  const result=P.combine(old,{...incoming,works});
   badgeEvidence(result).forEach((r,i)=>{
    if(r[2]&&!result.badges.includes(i))result.badges.push(i);
   });
@@ -82,19 +85,42 @@
   incoming=P.parse($('recordText').value.trim(),Yard.decode);
   if(!incoming)return message('内容不完整或格式不符。请使用《末班车》导出的原始成绩。');
   try{
-   const old=snapshot(),after=combined(old);
+   const old=snapshot(),offers=incoming.works.filter(code=>!old.works.includes(code));
+   const room=P.capacity-old.works.length;
+   accepted=offers.slice(0,room);
+   const after=combined(old,accepted);
    if(!P.valid(after,Yard.decode))return message('合并后的数据过大，本次没有写入。');
-   if(JSON.stringify(after)===JSON.stringify(old))return message('本机已包含这些纪录，无需合并。');
-   const a=stats(old),b=stats(after);
-   const rows=a.map(([label,v],i)=>v===b[i][1]?'':'<div class="row">'+label+'<span>'+v+' → <b class="good">'+b[i][1]+'</b></span></div>').join('');
-   popup('合并预览',(rows||'<p>有新的分项纪录可以并入。</p>')+
+   previewed=JSON.stringify(old);
+   if(JSON.stringify(after)===previewed)return message(offers.length?'本机题匣已满，未导入 '+offers.length+' 套作品。其他纪录已经包含。':'本机已包含这些纪录，无需合并。');
+   const skipped=incoming.charts.filter(item=>!after.charts.some(r=>r[0]===item[0])).length;
+   const options=offers.length?'<div class="passChoice"><b>新作品　<span id="passCount"></span></b>'+
+    '<p>本机已有 '+old.works.length+' 套，最多再选 '+room+' 套。不会移除本机作品。</p>'+
+    '<div>'+offers.map((code,i)=>'<label><input type="checkbox" data-offer="'+i+'" '+(i<room?'checked':'')+'>'+RailStudio.label(code)+'</label>').join('')+
+    '</div></div>':'';
+   popup('合并预览','<div id="passDelta"></div>'+options+
+    (skipped?'<p class="bad">挑战图纪录已满，另有 '+skipped+' 张未能合并。</p>':'')+
     '<p>合并会刷新页面，当前设备的存档和草稿保留。尚未结束的守夜和同机聚会会结束。</p>',
     [['取消'],['合并并刷新',commit,'hot']]);
+   const boxes=[...sheet.querySelectorAll('[data-offer]')];
+   function update(){
+    accepted=boxes.filter(el=>el.checked).map(el=>offers[+el.dataset.offer]);
+    boxes.forEach(el=>el.disabled=!el.checked&&accepted.length>=room);
+    if($('passCount'))$('passCount').textContent='已选 '+accepted.length+' / '+offers.length;
+    const now=combined(old,accepted),a=stats(old),b=stats(now);
+    const rows=a.map(([label,v],i)=>v===b[i][1]?'':'<div class="row">'+label+'<span>'+v+' → <b class="good">'+b[i][1]+'</b></span></div>').join('');
+    const empty=JSON.stringify(now)===previewed;
+    $('passDelta').innerHTML=rows||'<p>'+(empty?'没有选中新的内容。':'有新的分项纪录可以并入。')+'</p>';
+    sheet.querySelector('.hot').disabled=empty;
+   }
+   boxes.forEach(box=>box.onchange=update);
+   update();
   }catch{message('当前成绩无法读取，未进行写入。')}
  }
  function commit(){
   try{
-   const after=combined(snapshot());
+   const local=snapshot();
+   if(JSON.stringify(local)!==previewed)return message('本机成绩已变动。请再预览一次，核对最新合并结果。');
+   const after=combined(local,accepted);
    if(!P.valid(after,Yard.decode))return message('数据异常，取消合并。');
    P.apply(localStorage,P.entries(after,read),key);
   }catch{

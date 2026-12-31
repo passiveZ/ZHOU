@@ -1,4 +1,21 @@
 'use strict';
+// v2 saved the individual hand-made runs before a career summary existed.
+function importWorkshopResults(){
+ let best=load('studio-best',[0,0]);
+ if(best?.[1]===1)return;
+ const before=JSON.stringify(best);
+ try{
+  for(let i=0;i<localStorage.length;i++){
+   const key=localStorage.key(i);
+   if(!key?.startsWith(RailStudio.key))continue;
+   const run=RailDates.read(key);
+   if(run?.phase!=='end')continue;
+   best=RailStudio.trophy(best,RailStudio.decode(key.slice(RailStudio.key.length)),run);
+   if(best[1])break;
+  }
+  if(JSON.stringify(best)!==before)write('studio-best',best);
+ }catch{}
+}
 function badgeEvidence(book){
  let best=0;
  try{best=Number(localStorage.getItem('last-train-v1-best'))}catch{}
@@ -13,6 +30,8 @@ function badgeEvidence(book){
  const lab={count:p.yard[0],perfect:p.yard[1]};
  const calendar=RailDates.stats(p.puzzles);
  const independent=r=>r[1]===7&&r[2]===0&&r[3]===0;
+ const works=Array.isArray(p.works)?p.works:[];
+ const snow=p.snow.slice(0,3),splice=Array.isArray(p.splice)&&p.splice.length===9?p.splice:Array(9).fill(0);
  return [
   ['初见','首次取证成功',progress.found.length>=1],
   ['放映员','收录 5 份异常',progress.found.length>=5],
@@ -61,34 +80,64 @@ function badgeEvidence(book){
   ['整周夜班','每日谜题连续七天当日交卷',calendar.longest>=7],
   ['只凭证词','每日谜题三节全对，未使用推演和测温',p.puzzles.some(independent)],
   ['另一班车','完成一次同题挑战',p.races.length>0],
-  ['同路人','同题挑战三节全对，未使用推演和测温',p.races.some(independent)]
+  ['同路人','同题挑战三节全对，未使用推演和测温',p.races.some(independent)],
+  ['雪地足迹','在雪线回声首次截获红伞',p.snow[3]>0],
+  ['出隧道','雪线回声通过三个故事区段',snow.every(Boolean)],
+  ['九盏灯','雪线回声集齐九星',snow.every(n=>n===3)],
+  ['雪中巡查','雪线回声累计五次三星截获，含自由线路',p.snow[4]>=5],
+  ['印票员','在工坊题匣保存第一套作品',works.length>0],
+  ['层层追问','题匣里有一套直接、一层、两层反证递进的三阶题',works.some(code=>RailStudio.decode(code)?.ranked)],
+  ['三张请柬','在工坊题匣同时收录三套不同的作品',works.length>=3],
+  ['应邀赴约','手作班次三节全对，未使用推演和测温',p.studio[1]===1],
+  ['带尾','修好一卷剪接室故事录音',splice.some(Boolean)],
+  ['第六声道','修好全部九卷故事录音',splice.every(Boolean)],
+  ['无缝接带','剪接室九卷集齐 27 星',splice.every(n=>n===3)],
+  ['电话那端','听过第六声道的全部三种尾声',p.spliceEnds.length===3]
  ];
 }
 const Career=(()=>{
+ importWorkshopResults();
  const dataKey='career-v1';
  const state=load(dataKey,{owned:[],unread:[],wear:-1,cover:0});
  const btn=railButton;
  const art=[
   ['night','雾港末班',0,50],['dawn','日出时分',2,52],['platform','三个她',4,51],
   ['mirror','镜中倒影',6,56],['zero','沉没的时钟',8,50],['lantern','花灯夜渡',12,79],
-  ['vault','寄存处',16,50],['dispatch','夜班调度',24,66],['cabin','隧道尽头',32,56],['snow','雪线回声',40,68]
+  ['vault','寄存处',16,50],['dispatch','夜班调度',24,66],['cabin','隧道尽头',32,56],['snow','雪线回声',40,68],
+  ['printer','车站印票室',48,72],['splice','第六声道',54,70],['keeper','守灯人',60,52]
  ];
- const rank=['见习列车员','夜班乘务员','巡查员','站务长','雾港督察','特级调度员','终身站长','雪线领航员','雾港守望者'];
- const min=[0,3,6,10,16,24,32,40,48];
+ const rank=['见习列车员','夜班乘务员','巡查员','站务长','雾港督察','特级调度员','终身站长','雪线领航员','雾港守望者','夜航总调度','全线守灯人'];
+ const min=[0,3,6,10,16,24,32,40,48,54,60];
  const route=[...Array(4).fill('watch'),'classic','classic','journey','journey','journey','story','story','story',
    'vigil','vigil','party','zero','checkpoint','checkpoint','mirror','mirror','mirror',
    'casebook','casebook','casebook','duo','patrol','patrol','patrol','patrol','patrol','yard','yard',
    'cards','cards','cards','claim','claim','claim','claim','claim','school','school','school',
-   'calendar','calendar','calendar','cgDuel','cgDuel'];
+   'calendar','calendar','calendar','cgDuel','cgDuel',
+   ...Array(4).fill('snow'),...Array(4).fill('studio'),...Array(4).fill('splice')];
  const place={watch:'异常监控',classic:'经典三关',journey:'封锁线',story:'第六张票',vigil:'守夜',
   party:'谁没车票',zero:'零号车厢',checkpoint:'检票口',mirror:'镜中来客',casebook:'十二宗疑案',duo:'隔窗密语',patrol:'地下夜巡',yard:'图纸室',
-  cards:'暗格牌局',claim:'第零站',school:'夜班实训',calendar:'值班日历',cgDuel:'同题挑战'};
+  cards:'暗格牌局',claim:'第零站',school:'夜班实训',calendar:'值班日历',cgDuel:'同题挑战',
+  snow:'雪线回声',studio:'证词工坊',splice:'剪接室'};
  const records=new Set(['records','line-stats','sixth-ends','vigil-best','party-finished','zero-win','gate-stats','mirror-ends','cases-v1','two','patrol-log','yard-log','cards-best','claim-stats','school-log','classic-journal']);
+ for(const key of ['snow-log','studio-book','studio-best','splice-log'])records.add(key);
  const rankId=()=>min.filter(n=>n<=state.owned.length).length-1;
  const read=()=>state.unread.length;
  const save=()=>write(dataKey,state);
  let table=[],filter=0,ready=false,category='';
+ function certificate(){
+  refresh();
+  const cover=art[state.cover]?.[2]<=state.owned.length?art[state.cover]:art[0];
+  RailCertificate.show({rank:rank[rankId()],cover:cover[0],
+   earned:state.owned.slice(),total:table.length,day:RailDates.today(),
+   pin:state.owned.includes(state.wear)?table[state.wear]?.[0]||'':''});
+ }
  function refresh(){
+  const saved=load(dataKey);
+  if(Array.isArray(saved?.owned)&&Array.isArray(saved.unread)){
+   state.owned=[...new Set([...state.owned,...saved.owned])].filter(k=>Number.isInteger(k)&&k>=0&&k<route.length);
+   state.unread=saved.unread.filter(k=>state.owned.includes(k));
+   state.wear=saved.wear;state.cover=saved.cover;
+  }
   table=badgeEvidence();
   const before=state.owned.length;
   table.forEach((badge,i)=>{
@@ -129,6 +178,7 @@ const Career=(()=>{
   const n=state.owned.length,now=rankId();
   return '<div class="rankHeader"><div class="tag">K731　/　通行证</div><div class="bar"><h2>'+rank[now]+'</h2><strong>'+n+' / '+table.length+' 枚</strong></div>'+
    '<div class="stampTrack" aria-hidden="true">'+table.map(b=>'<i class="'+(b[2]?'stamped':'')+'"></i>').join('')+'</div>'+
+   '<div class="stampLink">'+btn('certificate','印制通行证　↗')+'</div>'+
    '<small>'+(now===rank.length-1?'全部徽章已收集':('再得 '+(min[now+1]-n)+' 枚晋升「'+rank[now+1]+'」'))+
    (state.owned.includes(state.wear)?'　·　佩戴中　'+table[state.wear][0]:'')+'</small></div>';
  }
@@ -195,7 +245,7 @@ const Career=(()=>{
   else buttons.push(['查看徽章',()=>room(1)]);
   popup(name,'<img class="full" src="'+img+'.webp" alt="'+name+'">'+(need>0?'<p>还需 '+need+' 枚徽章。</p>':''),buttons);
  }
- Object.assign(actions,{medals:()=>{category='';room()},medalInfo:detail,covers:chooseCover,coverPreview:preview,filterMedals:i=>room(i,false)});
+ Object.assign(actions,{certificate,medals:()=>{category='';room()},medalInfo:detail,covers:chooseCover,coverPreview:preview,filterMedals:i=>room(i,false)});
  refresh();title();
  window.addEventListener('station-home',()=>{refresh();title()});
  window.addEventListener('record-save',e=>{if(records.has(e.detail))refresh()});

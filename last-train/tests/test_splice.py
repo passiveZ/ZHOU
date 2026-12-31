@@ -161,6 +161,7 @@ def test_splice():
             play(page,'spFinal')
         play(page,'splice')
         expect(page.locator('.spStarTotal')).to_contain_text('27 / 27')
+        assert {56,57,58,59}.issubset(page.evaluate('JSON.parse(localStorage.getItem("night-express-career-v1")).owned'))
         assert page.locator('.spCipher').inner_text().replace('\n','')=='请别回答自己的声音'
         fit(page,'unlocked')
         other=new(320,640)

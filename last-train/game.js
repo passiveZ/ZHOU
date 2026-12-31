@@ -492,6 +492,10 @@ function compareMatch(row){
 function ending(announce=true){
   const resultList=tally(),score=resultList.filter(Boolean).length;
   let best=score;
+  if(craft)try{
+    const id='night-express-studio-best';
+    localStorage.setItem(id,JSON.stringify(RailStudio.trophy(D.read(id)||[0,0],crafted,state)));
+  }catch{}
   if(!craft)try{best=Math.max(score,Number(localStorage.getItem(bestKey))||0);localStorage.setItem(bestKey,best)}catch{}
   const ep=epilogue(score);
   if(announce)Soundscape.announce(mid()?11:score===3?4:5,true);

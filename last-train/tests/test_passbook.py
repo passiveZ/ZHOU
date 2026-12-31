@@ -34,7 +34,11 @@ def test_passbook():
             with page.expect_download() as report:
                 page.click('[data-do="saveRecord"]')
             return report.value.path()
+        works=a.evaluate("()=>Array.from({length:31},(_,i)=>RailStudio.encode(RailStudio.generate(7751+i)))")
         prepare(a,{'records':{'found':[0,3,4,5],'best':1120,'runs':2},
+                   'snow-log':{'stars':[3,1,0],'wins':2,'clean':1},
+                   'splice-log':{'stars':[2,0,3,0,1,0,0,0,0],'endings':1},
+                   'studio-best':[3,1],'studio-book':works[:3],
                    'sixth-ends':[1,3],'patrol-log':{'pages':[0,2],'perfect':0,'wins':[1,1]},
                    'cases-v1':{'ranks':{'1':3,'2':2},'games':{}},
                    'line-stats':{'win':2,'best':571,'daily':{'20260221':481}},
@@ -50,9 +54,14 @@ def test_passbook():
         file=export(a)
         data=json.loads(file.read_text())
         assert data['classic']==2 and data['notes']==[0,2]
-        assert data['game']=='K731/pass/2'
+        assert data['game']=='K731/pass/3'
+        assert data['works']==works[:3] and data['snow']==[3,1,0,2,1]
         assert 'games' not in data and 'trip' not in data
         prepare(b,{'records':{'found':[2,5],'best':300,'runs':0},
+                   'snow-log':{'stars':[2,3,1],'wins':5,'clean':2},
+                   'splice-log':{'stars':[3,3,0,0,0,0,0,2,0],'endings':2},
+                   'studio-best':[1,0],'studio-book':works[2:4],
+                   'studio-draft':{'label':'preserve'},'splice-1':{'phase':'play'},'snow-2':{'path':[1]},
                    'sixth-ends':[2],'cases-v1':{'ranks':{'2':3},'games':{}},
                    'line-stats':{'win':1,'best':970,'daily':{'20260222':371}},
                    'vigil-best':[1540,170,3000],
@@ -78,6 +87,10 @@ def test_passbook():
         b.click('[data-do="reviewRecord"]')
         expect(b.locator('#transferStatus')).to_contain_text('格式不符')
         assert local(b)==before
+        b.fill('#recordText',json.dumps({**data,'works':['T1UBEIFpKIbVSxiROD1']}))
+        b.click('[data-do="reviewRecord"]')
+        expect(b.locator('#transferStatus')).to_contain_text('格式不符')
+        assert local(b)==before
         b.locator('#recordFile').set_input_files(file)
         expect(b.locator('dialog')).to_contain_text('合并预览')
         shot(b,'merge')
@@ -88,7 +101,8 @@ def test_passbook():
         expect(b.locator('#badges')).to_be_visible()
         merged=local(b)
         for key in ['unrelated-game','night-express-patrol-v1','night-express-yard-drafts',
-                    'night-express-cards','night-express-claim-story','night-express-lesson-5']:
+                    'night-express-cards','night-express-claim-story','night-express-lesson-5',
+                    'night-express-studio-draft','night-express-splice-1','night-express-snow-2']:
             assert merged[key]==before[key]
         b.click('[data-do="passbook"]')
         result=json.loads(export(b).read_text())
@@ -97,13 +111,27 @@ def test_passbook():
         assert result['route']==[970,2] and result['daily']==[[20260221,481],[20260222,371]]
         assert result['cases'][1:3]==[3,3]
         assert result['school']==[3,3,3,1,0,0,0,0,0]
+        assert result['works']==works[2:4]+works[:2]
+        assert result['snow']==[3,3,1,5,2] and result['studio']==[3,1]
+        assert result['splice']==[3,3,3,0,1,0,0,2,0] and result['spliceEnds']==[0,1]
         assert result['cards']==[840,1,1] and result['claim']==[2,2350,1]
         assert result['relics']==[0,2,4,7,8] and result['claimEnds']==[0,1,2]
         assert len(result['races'])==1 and len(result['puzzles'])==2
         b.fill('#recordText',file.read_text())
         b.click('[data-do="reviewRecord"]')
         expect(b.locator('#transferStatus')).to_contain_text('无需合并')
-        old={k:v for k,v in data.items() if k not in ['school','cards','claim','relics','claimEnds','races','puzzles']}
+        latest=['snow','splice','spliceEnds','studio','works']
+        second={k:v for k,v in data.items() if k not in latest}
+        second['game']='K731/pass/2'
+        second['badges']=[n for n in second['badges'] if n<48]
+        second['watch']=[1350,4]
+        b.fill('#recordText',json.dumps(second))
+        b.click('[data-do="reviewRecord"]')
+        b.locator('dialog .hot').click()
+        expect(b.locator('#badges')).to_be_visible()
+        b.click('[data-do="passbook"]')
+        assert json.loads(export(b).read_text())['watch']==[1350,4]
+        old={k:v for k,v in second.items() if k not in ['school','cards','claim','relics','claimEnds','races','puzzles']}
         old['game']='K731/pass/1'
         old['badges']=[n for n in old['badges'] if n<32]
         old['classic']=3
@@ -114,8 +142,31 @@ def test_passbook():
         b.click('[data-do="passbook"]')
         upgraded=json.loads(export(b).read_text())
         assert upgraded['classic']==3
-        for k in ['school','cards','claim','relics','claimEnds','races','puzzles']:
+        for k in ['school','cards','claim','relics','claimEnds','races','puzzles']+latest:
             assert upgraded[k]==result[k],k
+        prepare(b,{'studio-book':works[4:27]})
+        b.click('[data-do="passbook"]')
+        b.set_viewport_size(dict(width=320,height=640))
+        b.fill('#recordText',file.read_text())
+        b.click('[data-do="reviewRecord"]')
+        expect(b.locator('#passCount')).to_contain_text('已选 1 / 3')
+        expect(b.locator('[data-offer="2"]')).to_be_disabled()
+        b.locator('[data-offer="0"]').uncheck()
+        b.locator('[data-offer="2"]').check()
+        shot(b,'choice')
+        b.evaluate("localStorage.setItem('night-express-studio-book',JSON.stringify("+json.dumps(works[5:28])+"))")
+        b.locator('dialog .hot').click()
+        expect(b.locator('#transferStatus')).to_contain_text('已变动')
+        b.click('[data-do="reviewRecord"]')
+        b.locator('[data-offer="0"]').uncheck()
+        b.locator('[data-offer="2"]').check()
+        b.locator('dialog .hot').click()
+        expect(b.locator('#badges')).to_be_visible()
+        assert json.loads(local(b)['night-express-studio-book'])==works[5:28]+[works[2]]
+        b.click('[data-do="passbook"]')
+        b.fill('#recordText',file.read_text())
+        b.click('[data-do="reviewRecord"]')
+        expect(b.locator('#transferStatus')).to_contain_text('题匣已满')
         assert not errors,errors
         browser.close()
         web.shutdown()

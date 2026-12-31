@@ -83,6 +83,7 @@ def solve(page,expected,check=False):
         page.click('#advance')
     expect(page.locator('#share')).to_be_visible()
     assert page.evaluate('localStorage.getItem("last-train-v1-best")===null')
+    assert page.evaluate('JSON.parse(localStorage.getItem("night-express-studio-best"))')==[3,int(not check)]
     return route
 
 

@@ -27,7 +27,7 @@
 .hallLinks button,.hallPoster .facts button{color:#b7d9ce;background:none;font-size:14px;border:0;padding:0;min-height:39px;font-weight:500;text-shadow:0 2px 3px #000}
 .hallLinks button:hover,.hallPoster .facts button:hover{color:#ffdbab}
 .hallLinks{margin:0 0 6px}
-.hallTabs{border-bottom:1px solid #4e5c54;gap:4px;margin-bottom:9px}
+.hallTabs{background:linear-gradient(90deg,#07100f70,#07100fae);border-radius:4px 4px 0 0;border-bottom:1px solid #4e5c54;gap:4px;margin-bottom:9px}
 .hallTabs button{padding:5px 0;min-height:44px;min-width:0;flex:1;color:#a4b6b0;background:none;white-space:nowrap;border:none;border-bottom:2px solid transparent;border-radius:0;font-size:15px;letter-spacing:1px}
 .hallTabs button[aria-pressed=true]{color:#f8d69d;background:linear-gradient(transparent,#f3b76719);border-color:#efbf7b}
 .hallTabs button:hover{color:#e2eee7;background:#b0ece012}

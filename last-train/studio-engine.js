@@ -161,5 +161,13 @@ const RailStudio=(()=>{
   const code=text.trim().match(/(?:^|[?&]craft=)(T1[A-Za-z0-9_-]{17})(?![A-Za-z0-9_-])/);
   return code&&decode(code[1])?code[1]:'';
  }
- return {banks,key,styles,depths,levels,pool,find,legal,quota,check,analyse,sample,generate,complete,edits,encode,decode,seed,read,label};
+ // Only record the best total and whether a clean sweep was unassisted.
+ // Unfinished games, review notes and names never enter a transfer.
+ function trophy(previous,packet,state){
+  if(!packet||state?.phase!=='end'||state.history?.length!==3)return previous;
+  const hits=packet.reports.filter((r,i)=>r.solutions[0]===state.history[i]?.marked).length;
+  const clean=hits===3&&!state.scan&&Array.isArray(state.checks)&&state.checks.length===3&&state.checks.every(m=>m===null);
+  return [Math.max(previous[0]||0,hits),Number(!!previous[1]||clean)];
+ }
+ return {banks,key,styles,depths,levels,pool,find,legal,quota,check,analyse,sample,generate,complete,edits,encode,decode,seed,read,label,trophy};
 })();
