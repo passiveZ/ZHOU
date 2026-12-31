@@ -177,7 +177,6 @@ document.addEventListener('keydown',e=>{
   if(/^[1-5]$/.test(e.key))zoom(+e.key-1);
 });
 Hall.install();home();
-actions.offline=()=>popup('离线游玩','<div class="guide">'+$('offlineInfo').textContent+'</div><p>网页会在浏览器允许时缓存本游戏。资源就绪后，可以收藏这个链接，或在浏览器菜单中选择“添加到主屏幕”。</p><p>存档属于本设备当前浏览器。清除站点数据可能同时移除进度和已缓存的资源。</p>');
 
 actions.soundSettings=Soundscape.settings;
 actions.radioShow=Soundscape.radio;
